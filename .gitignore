@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets: DB credentials, AI assistant API keys
+.env
+.env.*
+!.env.example
+
+# Pipeline artifacts (search-result screenshots, OCR text, run logs)
+screenshots/
+ocr_output/
+output/
+logs/
+*.log
+
+# Local database files and dumps
+*.sqlite3
+*.db
+*.dump
+
+# Office lock files (created while the spec .docx is open in Word)
+~$*
+
+# Editors and OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Claude Code local settings
+.claude/settings.local.json
