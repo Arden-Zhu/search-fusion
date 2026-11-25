@@ -69,6 +69,17 @@
 | 搜索结果显示成和 Google 相似：title、URL、snippet | 教授回复 | 11-25 |
 | 至少显示 50 个 URL，按四个 engines 合并去重后计算 | 原文没有说明怎么算 | 11-24 |
 | 必须能显示历史搜索结果，不重新搜索。Internet search 和 AI search 都包括 | 教授在课上说过（凭记忆），presentation 时没有时间等在线搜索 | 11-25 |
+| 只有一个 Search 按钮，同时做 Internet search 和 AI search | 我的要求 | 11-25 |
+| 名字叫 Search Fusion，logo 是四条线汇入放大镜 | 综合排名用的 RRF 全名是 Reciprocal Rank Fusion，也表示融合 engines 和 AI 的结果 | 11-25 |
+| GUI 的页面和操作见 [gui-design.md](gui-design.md)，版面演示见 [gui-layout.html](gui-layout.html) | 已审阅 | 11-25 |
+| Search 按钮旁边保留两个勾选框：Internet search、AI search，默认都选 | 原文要求 "two options" | 11-25 |
+| 结果页的 Search again 只重做当前 tab 的那一种 | 例如只重做 AI search，1-2 分钟 | 11-25 |
+| 所有 URL 在一个长列表里，不分页 | 一眼看出超过 50 个 | 11-25 |
+| 完整回答用单独的页面，按普通文字显示，不解析 Markdown | 链接就是 "file links"；更安全，也方便标出原句 | 11-25 |
+| 顺序：Google、Yahoo 先用 Chrome 跑，同时 Claude、ChatGPT、Copilot 调用 API；之后 Bing、DuckDuckGo、Gemini 用 Playwright 跑 | Playwright 的窗口可能抢走 Chrome 的焦点，让复制拿错窗口 | 11-25 |
+| History 加 Activity，显示 `search_history` | Presentation 可以展示 transaction table | 11-25 |
+| 只在用户点开旧结果时记 `view_result`；刷新网页、新搜索完成后自动打开都不记 | 避免重复的记录 | 11-25 |
+| 不做停止搜索的按钮 | 简单 | 11-25 |
 | 在线搜索时，先不做"Bing 和 DuckDuckGo 的结果先显示" | Presentation 展示历史结果，不需要 | 11-25 |
 
 ## Software framework
@@ -92,7 +103,7 @@
    - 只提示，由用户选择，不自动替换。
    - Embedding 用本地 model（`fastembed` 加 `bge-small-en-v1.5`）。理由：免费，不用 key，离线也能用；测试见 digest。
    - 相似度 0.80 以上才提示，最多显示 5 个。这两个值是参数，不写死在代码里，以后可能要调。
-   - 用户停止输入约 0.5 秒后，在输入框下面显示。点一条看旧结果，点 Search 搜新的。
+   - 用户停止输入约 0.5 秒后，在输入框下面显示。点一条看旧结果，点 Search 搜新的。不显示相似度。
    - 完全相同的 term（不分大小写和空格）再次搜索时，问一次看旧结果还是重新搜索。
    - 同一个 term 每次搜索的结果都保留，默认显示最新的，可以选更早的日期。
    - 标出两个 terms 不同的词，避免误导。
@@ -120,7 +131,7 @@
    - AI search 的最后一步自动做，结果和检查日期存进 database，看历史时不再检查。
    - 没做过 Internet search 的 term，只显示能否打开，并提示先做一次 Internet search。
    - 小结表每个 AI 一行：AI、Sources 和四个标签的数量。
-   - 明细表每个 URL 一行：Source、Cited by、Status、In search engines、Checked。
+   - 明细表每个 URL 一行：Title（下面是 URL）、Cited by、Status、In search engines、Checked。Title 用 API 给的，没有就用搜索结果里的，都没有显示 (no title)。
    - API 没有标成引用、只写在回答文字里的 URL，在 Cited by 里标 (text only)，例如 `ChatGPT (text only)`。
 
 ## 其他

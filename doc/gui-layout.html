@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search Fusion: layout demo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 90' fill='none' stroke-width='7' stroke-linecap='round'%3E%3Cpath d='M8 14C40 14 50 38 64 42' stroke='%233b78e7'/%3E%3Cpath d='M8 34C36 34 48 42 62 45' stroke='%230c8a8a'/%3E%3Cpath d='M8 56C36 56 48 50 62 48' stroke='%236a2fb0'/%3E%3Cpath d='M8 76C40 76 50 54 64 51' stroke='%23d9622b'/%3E%3Ccircle cx='80' cy='46' r='16' stroke='%230b5cad'/%3E%3Cpath d='M92 58L108 74' stroke='%230b5cad'/%3E%3C/svg%3E">
+<style>
+:root { --ink:#1f2933; --muted:#616e7c; --line:#d9dfe5; --soft:#f4f6f8; --accent:#0b5cad; --link:#1a4fa3; --url:#3f6f52;
+  --ok:#1a7f4b; --no:#b42318; --warn:#fff4d6; --warnline:#e8c96a; --bad:#fdecea; --badline:#f0b4ae; }
+* { box-sizing:border-box }
+body { margin:0; background:#fff; color:var(--ink); font:16px/1.5 "Segoe UI", system-ui, sans-serif }
+a { color:var(--link); cursor:pointer; text-decoration:none } a:hover { text-decoration:underline }
+button { font:inherit; border:1px solid var(--line); background:var(--soft); color:var(--ink); border-radius:8px; padding:8px 18px; cursor:pointer }
+button:hover { border-color:#9aa5b1 } button.main { background:var(--accent); border-color:var(--accent); color:#fff }
+button:disabled { opacity:.45; cursor:default } button.small { padding:3px 10px; font-size:14px } h2 { font-size:19px; margin:28px 0 10px } .muted { color:var(--muted) } .s { font-size:14px }
+.demo { background:#22303c; color:#fff; padding:8px 16px; font-size:13px; display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; position:sticky; top:0; z-index:20 }
+.demo a { color:#b9d6f2 } .demo a.on { color:#fff; font-weight:600; text-decoration:underline } .demo label { margin-left:auto }
+section { display:none } section.on { display:block }
+.wrap { max-width:1000px; margin:0 auto; padding:0 20px 60px }
+/* search box */
+.box { position:relative; display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:28px; padding:0 18px; height:50px; background:#fff }
+.box:focus-within { box-shadow:0 1px 8px rgba(31,41,51,.18) } .box input { border:0; outline:0; font:inherit; flex:1; min-width:0 }
+.box svg { flex:none; color:var(--muted) }
+.drop { background:#fff; border:1px solid var(--line); border-radius:14px; box-shadow:0 4px 14px rgba(31,41,51,.1); padding:8px 0; text-align:left; margin-top:20px; display:none }
+.drop.on { display:block } .drop .head { padding:4px 18px 8px; font-size:13px; color:var(--muted) }
+.drop .row { display:flex; gap:12px; padding:8px 18px; align-items:baseline; cursor:pointer } .drop .row:hover { background:var(--soft) }
+.drop .row > span:first-child { flex:1 } mark { background:#ffe9a8; color:inherit; border-radius:3px; padding:0 2px }
+/* home */
+#home .top { display:flex; justify-content:flex-end; padding:14px 20px }
+#home .mid { max-width:640px; margin:60px auto 0; padding:0 20px; text-align:center }
+.logo { font-size:46px; letter-spacing:-1px; font-weight:300; margin-bottom:24px; display:inline-flex; align-items:center; gap:12px; white-space:nowrap }
+.mark { width:1.6em; height:1.2em; fill:none; stroke-width:5; stroke-linecap:round; flex:none } .logo b { font-weight:600; color:var(--accent) }
+.hint { font-size:14px; color:var(--muted); min-height:22px; margin:8px 0 16px } .hint.bad { color:var(--no) }
+.btns { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; align-items:center }
+.opt { display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line); border-radius:20px; padding:7px 14px; cursor:pointer; user-select:none } .opt input { accent-color:var(--accent); width:16px; height:16px; margin:0 }
+.cols { display:grid; grid-template-columns:1fr 1fr; gap:24px } .cols h3 { font-size:16px; margin:18px 0 0 } .cols .steps b { width:150px }
+td .u { color:var(--url); font-size:13px } .legend p { margin:5px 0 } .legend .st { margin-right:6px } .recent { text-align:left; margin-top:44px }
+.item { display:flex; gap:12px; padding:9px 0; border-top:1px solid var(--line); align-items:baseline } .item > :first-child { flex:1 }
+/* result pages */
+.bar { display:flex; gap:20px; align-items:center; padding:16px 20px 0; max-width:1000px; margin:0 auto; flex-wrap:wrap }
+.bar .logo { font-size:22px; margin:0; cursor:pointer } .bar .box { flex:1; min-width:260px; height:44px }
+.tabs { max-width:1000px; margin:8px auto 0; padding:0 20px; display:flex; gap:22px; border-bottom:1px solid var(--line) }
+.tabs a { padding:8px 2px; color:var(--muted) } .tabs a.on { color:var(--accent); border-bottom:3px solid var(--accent); font-weight:600 }
+.line { display:flex; gap:10px 16px; align-items:center; flex-wrap:wrap; margin:14px 0 } .line .sp { flex:1 }
+select { font:inherit; font-size:14px; padding:3px 6px; border:1px solid var(--line); border-radius:6px; background:#fff }
+.chips { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 8px } .chips button { border-radius:20px; padding:3px 14px; font-size:14px; background:#fff }
+.chips button.on { background:var(--accent); color:#fff; border-color:var(--accent) }
+.res { display:flex; gap:14px; padding:13px 0 } .res .n { width:24px; text-align:right; color:var(--muted); flex:none } .res h3 { margin:0; font-size:19px; font-weight:400 }
+.res .u { color:var(--url); font-size:14px; overflow-wrap:anywhere } .res p { margin:2px 0 5px; color:#3e4c59 }
+.tag { display:inline-block; font-size:13px; border:1px solid var(--line); border-radius:12px; padding:0 9px; margin:0 5px 3px 0; background:#fff; white-space:nowrap }
+.dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px } .alert { border-radius:8px; padding:10px 14px; margin:12px 0; background:var(--warn); border:1px solid var(--warnline) }
+.alert.bad { background:var(--bad); border-color:var(--badline) } .alert.ok { background:#e8f6ee; border-color:#a9d8bd } .err { display:none } body.showerr .err { display:block } body.showerr .noerr { display:none }
+/* progress */
+.steps { border:1px solid var(--line); border-radius:12px; overflow:hidden; margin-top:16px } .steps div { display:flex; gap:14px; padding:12px 18px; border-top:1px solid var(--line) } .steps div:first-child { border-top:0 }
+.steps b { width:250px; font-weight:600 } .steps .ic { width:20px; text-align:center } .steps .done .ic { color:var(--ok) } .steps .run { background:var(--soft) } .steps .run .ic { color:var(--accent) } .steps .wait { color:var(--muted) }
+/* AI */
+.card { border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin:10px 0 } .card p { margin:0 0 10px } .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px } .grid .card { margin:0 }
+.card.diff { border-left:4px solid var(--no) } .scroll { overflow-x:auto } table { border-collapse:collapse; width:100%; font-size:15px } th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top } th { font-size:13px; color:var(--muted); font-weight:600 }
+td.c, th.c { text-align:center } .yes { color:var(--ok); font-weight:700; cursor:pointer } .no { color:var(--no); font-weight:700; cursor:pointer } .nf { background:#fff3bf; border-radius:4px; padding:0 5px }
+.cls { font-size:13px; white-space:nowrap } .cls.disagreement { color:var(--no); font-weight:600 } .cls.agreement { color:var(--ok) } .cls.partly { color:var(--muted) }
+.pop { position:absolute; max-width:360px; background:#fff; border:1px solid var(--line); border-radius:10px; box-shadow:0 8px 24px rgba(31,41,51,.2); padding:12px 14px; font-size:14px; z-index:10; display:none } .pop.on { display:block }
+.st { white-space:nowrap; font-size:13px; border-radius:12px; padding:1px 9px } .st.a { background:#e8f6ee; color:#12633a } .st.b { background:#e9f1fa; color:#0b4a8a } .st.n { background:var(--bad); color:var(--no) } .st.c { background:var(--warn); color:#7a5b00 }
+.ans { white-space:pre-wrap; overflow-wrap:anywhere; border:1px solid var(--line); border-radius:12px; padding:20px 24px; margin-top:12px } .ans mark { background:#ffe08a }
+dialog { border:1px solid var(--line); border-radius:14px; padding:22px 26px; max-width:520px; box-shadow:0 12px 40px rgba(0,0,0,.25); color:var(--ink) } dialog::backdrop { background:rgba(31,41,51,.35) } dialog h3 { margin:0 0 8px } dialog .btns { justify-content:flex-end; margin-top:16px }
+textarea { width:100%; height:110px; font:inherit; font-size:14px; border:1px solid var(--line); border-radius:8px; padding:8px } pre { background:var(--soft); padding:10px; border-radius:8px; white-space:pre-wrap; font-size:13px; margin:6px 0 10px }
+@media (max-width:720px) { .grid, .cols { grid-template-columns:1fr } .steps b { width:140px } .logo { font-size:36px } .bar .logo { font-size:20px } }
+</style>
+</head>
+<body>
+
+<div class="demo"><span>Layout demo. Some of the data is made up.</span><span id="nav"></span>
+  <label><input type="checkbox" id="errs"> Show error cases</label></div>
+
+<!-- 1 HOME -->
+<section id="home">
+  <div class="top"><a data-go="history">History</a></div>
+  <div class="mid">
+    <div class="logo"><svg class="mark" viewBox="0 0 120 90" aria-hidden="true"><path d="M8 14C40 14 50 38 64 42" stroke="#3b78e7"/><path d="M8 34C36 34 48 42 62 45" stroke="#0c8a8a"/><path d="M8 56C36 56 48 50 62 48" stroke="#6a2fb0"/><path d="M8 76C40 76 50 54 64 51" stroke="#d9622b"/><circle cx="80" cy="46" r="16" stroke="#0b5cad" stroke-width="7"/><path d="M92 58L108 74" stroke="#0b5cad" stroke-width="9"/></svg><span>Search <b>Fusion</b></span></div>
+    <div class="alert err s" style="text-align:left">A search is running: Childhood cancer immunotherapy success rate (Internet). <a data-go="run">View progress</a></div>
+    <div class="box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="q" aria-label="Search term" autocomplete="off" placeholder="Enter at least 5 meaningful words">
+    </div>
+    <div class="hint" id="hint"></div>
+    <div class="btns"><label class="opt"><input type="checkbox" id="optNet" checked> Internet search</label><label class="opt"><input type="checkbox" id="optAi" checked> AI search</label><button class="main" id="go">Search</button></div>
+    <div class="drop" id="drop"></div>
+    <div class="recent"><b>Recent searches</b><div id="recent"></div></div>
+    <p class="s muted" style="margin-top:36px">Demo: <a id="fill1">type a similar term</a> | <a id="fill2">type the same term again</a> | <a id="fill3">type too few words</a></p>
+  </div>
+</section>
+
+<!-- 2 PROGRESS -->
+<section id="run"><div class="wrap">
+  <h2 style="margin-top:40px">Search is running</h2>
+  <div><span class="term"></span> <span class="muted s">started 10:12, <span id="t1">0</span> min</span></div>
+  <div class="alert" id="hands">Do not use the mouse, keyboard or clipboard. The program is using Chrome for Google and Yahoo.</div>
+  <div class="cols"><div><h3>Internet search</h3><div class="steps" id="steps-net"></div></div><div><h3>AI search</h3><div class="steps" id="steps-ai"></div></div></div>
+  <p class="line"><span class="muted s">The results open when everything is finished. You can close this page: the search goes on.</span><span class="sp"></span><button class="main res-btn" data-go="net">View results</button></p>
+</div></section>
+
+<!-- 3 INTERNET RESULTS -->
+<section id="net"><div class="bar"></div><div class="tabs"><a class="on">Internet</a><a data-go="ai">AI</a></div><div class="wrap">
+  <div class="line s"><span><b>92 URLs</b> from 4 engines <span class="muted">(200 raw results, 33 ads and 75 duplicates removed)</span></span><span class="sp"></span>
+    <span class="muted">Searched</span><select><option>Nov 25, 2026 10:12 (latest)</option><option>Nov 24, 2026 21:33</option></select><button class="small" data-dlg="dlgNet">Search again</button></div>
+  <div class="alert bad err s"><b>Yahoo failed:</b> CAPTCHA page. The results come from the other 3 engines.</div>
+  <div class="chips" id="chips"></div><div id="list"></div>
+  <p class="muted s" id="more"></p>
+</div></section>
+
+<!-- 4 AI RESULTS -->
+<section id="ai"><div class="bar"></div><div class="tabs"><a data-go="net">Internet</a><a class="on">AI</a></div><div class="wrap">
+  <div class="line s"><span><b id="nans"></b></span><span class="sp"></span><span class="muted">Searched</span><select><option>Nov 25, 2026 10:12 (latest)</option></select><button class="small" data-dlg="dlgAgain">Search again</button></div>
+  <div class="alert bad err s"><b>Copilot (Azure OpenAI gpt-5-mini): no answer.</b> HTTP 429, too many requests. <button class="small" data-dlg="dlgPaste">Paste an answer</button></div>
+  <div class="card"><h2 style="margin-top:0">Summary</h2><p id="overall"></p>
+    <div class="s">Full answers: <span id="links"></span></div></div>
+  <div id="diff"></div>
+  <h2>Summary of each AI</h2><div class="grid" id="singles"></div>
+  <h2>Agreement and disagreement</h2>
+  <div class="scroll"><table id="claims"></table></div>
+  <p class="muted s">Click a mark to see the sentence. - : not mentioned. <span class="nf">Yellow</span>: the quote was not found in the answer, so it is not counted. Agreement does not mean a claim is correct. ChatGPT and Copilot both use OpenAI models here.</p>
+  <h2>Citation check</h2>
+  <div class="scroll"><table id="cite1"></table></div>
+  <div class="s legend">
+    <p><span class="st a">Also in search results</span>The page opens, and the Internet search found the same page.</p>
+    <p><span class="st b">Exists, not in search results</span>The page opens, but the Internet search did not find it.</p>
+    <p><span class="st n">Not found</span>The page or the website does not exist: HTTP 404 or 410, or no such domain. The AI may have made it up, or the page was deleted.</p>
+    <p><span class="st c">Couldn't verify</span>The website did not let the program check: HTTP 403 or 406, too many requests, a server error, a timeout, or a jump to its home page. The page may still exist.</p>
+  </div>
+  <p class="s"><a id="toggle">Show every URL</a> <span class="muted">Compared with the Internet search of Nov 25, 2026 10:12. Checked Nov 25, 2026. Gemini's URLs were written on request: they may come from a search or from memory.</span></p>
+  <div class="scroll" id="cite2w" hidden><table id="cite2"></table></div>
+</div></section>
+
+<!-- 5 FULL ANSWER -->
+<section id="answer"><div class="bar"></div><div class="tabs" id="anstabs"></div><div class="wrap">
+  <p class="line s"><a data-go="ai">Back to the summary</a><span class="sp"></span><span class="muted" id="ansmeta"></span></p>
+  <div class="ans" id="anstext"></div>
+</div></section>
+
+<!-- 6 HISTORY -->
+<section id="history"><div class="bar"></div><div class="tabs" id="histabs"><a class="on" data-h="saved">Saved searches</a><a data-h="log">Activity</a></div><div class="wrap">
+  <div class="scroll" id="h-saved" style="margin-top:14px"><table><tr><th>Search term</th><th>Internet search</th><th>AI search</th></tr><tbody id="saved"></tbody></table></div>
+  <div class="scroll" id="h-log" style="margin-top:14px" hidden><table><tr><th>Time</th><th>Action</th><th>Search term</th><th>Type</th></tr><tbody id="log"></tbody></table></div>
+</div></section>
+
+<dialog id="dlgNet"><h3>Start the search?</h3>
+  <p>It takes about 8 minutes. Google and Yahoo run first in your Chrome. Until the page says so, <b>do not use the mouse, keyboard or clipboard</b>.</p>
+  <div class="btns"><button data-close>Cancel</button><button class="main" data-go="run">Start</button></div></dialog>
+<dialog id="dlgSame"><h3>You searched this before</h3><p id="sameText"></p>
+  <div class="btns"><button data-close>Cancel</button><button id="sameAgain">Search again</button><button class="main" id="sameView">View saved results</button></div></dialog>
+<dialog id="dlgAgain"><h3>Run the AI search again?</h3><p>The old result is kept. You can choose it by date.</p>
+  <div class="btns"><button data-close>Cancel</button><button class="main" data-go="run">Start</button></div></dialog>
+<dialog id="dlgPaste"><h3>Paste an answer for Copilot</h3><div class="s muted">1. Ask with this prompt:</div>
+  <pre id="prompt"></pre><div class="s muted">2. Paste the answer:</div><textarea aria-label="Answer"></textarea>
+  <div class="btns"><button data-close>Cancel</button><button class="main" data-go="run">Save and redo the summary</button></div></dialog>
+<div class="pop" id="pop"></div>
+
+<script>
+const D = {"term": "Childhood cancer early diagnosis methods", "prompt": "Childhood cancer early diagnosis methods\n\nSearch the web and answer in at most 400 words. Cite your sources. Give the full URL of each source.", "similar": {"Childhood cancer treatment best hospitals Canada": [{"term": "Childhood cancer treatment best hospitals USA", "sim": "0.91", "day": "Nov 24", "modes": ["Internet", "AI"]}, {"term": "Childhood cancer treatment best hospitals Europe Asia \"Latin countries\"", "sim": "0.84", "day": "Nov 24", "modes": ["Internet"]}]}, "history": [{"term": "Childhood cancer early diagnosis methods", "day": "Nov 25", "net": "Nov 25, 92 URLs (2 searches)", "ai": "Nov 25, 4 answers"}, {"term": "Childhood cancer immunotherapy success rate", "day": "Nov 25", "net": "Nov 25, 88 URLs", "ai": "Nov 25, 4 answers"}, {"term": "Childhood cancer treatment best hospitals USA", "day": "Nov 24", "net": "Nov 24, 101 URLs", "ai": "Nov 24, 3 answers"}, {"term": "Childhood cancer treatment best hospitals Europe Asia \"Latin countries\"", "day": "Nov 24", "net": "Nov 24, 96 URLs", "ai": null}, {"term": "Childhood cancer morbidity rate \"ethnicity or race\"", "day": "Nov 23", "net": null, "ai": "Nov 23, 4 answers"}], "log": [["Nov 25, 10:31", "View result", "Childhood cancer early diagnosis methods", "AI"], ["Nov 25, 10:30", "View result", "Childhood cancer early diagnosis methods", "Internet"], ["Nov 25, 10:12", "New search", "Childhood cancer early diagnosis methods", "Internet and AI"], ["Nov 24, 21:33", "New search", "Childhood cancer early diagnosis methods", "Internet"], ["Nov 24, 20:50", "View result", "Childhood cancer treatment best hospitals USA", "AI"]], "results": [{"title": "Early diagnosis of cancer in children and adolescents", "url": "https://www.paho.org/en/documents/early-diagnosis-cancer-children-and-adolescents-interactive-quick-reference-guide", "snippet": "Interactive guide that helps health workers spot possible cancer in children and refer them early.", "by": {"Google": 14, "Bing": 1, "Yahoo": 2, "DuckDuckGo": 2}}, {"title": "Childhood and adolescent cancer: early diagnosis challenges", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11164261/", "snippet": "Review of why cancers in children and teenagers are hard to find early, and what delays diagnosis.", "by": {"Google": 4, "Bing": 8, "Yahoo": 8, "DuckDuckGo": 19}}, {"title": "Identifying early symptoms associated with a diagnosis of ...", "url": "https://www.nature.com/articles/s41416-024-02786-5", "snippet": "Study of the symptoms recorded before a cancer diagnosis in people aged 0 to 24.", "by": {"Google": 9, "Bing": 6, "Yahoo": 19, "DuckDuckGo": 14}}, {"title": "Childhood cancer", "url": "https://www.who.int/news-room/fact-sheets/detail/cancer-in-children", "snippet": "Fact sheet on childhood cancer: early diagnosis, treatment and survival.", "by": {"Google": 18, "Bing": 9, "Yahoo": 25, "DuckDuckGo": 20}}, {"title": "Early Detection of Pediatric Cancer: Key to Saving Lives", "url": "https://kidsvillepeds.com/blog/1255723-early-detection-of-pediatric-cancer-importance-and-strategies-for-saving-lives/", "snippet": "Pediatric clinic article on early detection, from physical exams to blood tests.", "by": {"Google": 36, "Bing": 5, "Yahoo": 33, "DuckDuckGo": 9}}, {"title": "Early Diagnosis of Childhood Cancer Manual", "url": "https://www.iccp-portal.org/resources/early-diagnosis-childhood-cancer-manual", "snippet": "Manual on the signs and symptoms of the main cancer types in children.", "by": {"Google": 1, "Yahoo": 1, "DuckDuckGo": 1}}, {"title": "A review calling for research directed at early detection of ...", "url": "https://www.sciencedirect.com/science/article/pii/S2772610X24000515", "snippet": "Review calling for research on earlier detection of cancer in children.", "by": {"Google": 39, "Bing": 14, "Yahoo": 18, "DuckDuckGo": 24}}, {"title": "Early Diagnosis of Childhood Cancer - PAHO", "url": "https://www.paho.org/en/documents/early-diagnosis-childhood-cancer", "snippet": "Training module for students and health workers on noticing childhood cancer early.", "by": {"Bing": 2, "Yahoo": 3, "DuckDuckGo": 3}}, {"title": "Early Diagnosis of Childhood Cancer", "url": "https://www.iccp-portal.org/sites/default/files/resources/Manual%20AIEPI_ENG.pdf", "snippet": "PDF of the training module. It covers recognition, not treatment.", "by": {"Bing": 3, "Yahoo": 4, "DuckDuckGo": 4}}, {"title": "Finding and Diagnosing Cancer in Children", "url": "https://www.cancer.org/cancer/childhood-cancer/signs-symptoms-diagnosis.html", "snippet": "How doctors find and diagnose cancer in children: exams, blood tests, imaging and biopsy.", "by": {"Google": 2, "Yahoo": 5, "DuckDuckGo": 5}}, {"title": "Parent's perspectives of the pathway to diagnosis of childhood cancer ...", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7584100/", "snippet": "Interviews with parents about the path from first symptoms to diagnosis.", "by": {"Bing": 10, "Yahoo": 6, "DuckDuckGo": 7}}, {"title": "Early Diagnosis of Childhood Cancer Saves Lives", "url": "https://together.stjude.org/en-us/blog/article/early-diagnosis-of-childhood-cancer-saves-lives.html", "snippet": "Why timely diagnosis and treatment matter for children with cancer.", "by": {"Bing": 4, "Yahoo": 13, "DuckDuckGo": 11}}], "overall": "Early diagnosis of childhood cancer depends mainly on prompt recognition of persistent or unexplained symptoms and rapid referral, with awareness initiatives helping. The workup typically includes a history and physical exam, a blood count for suspected leukemia, and imaging such as ultrasound, X-ray, CT or MRI to locate tumors. Bone marrow sampling is used when leukemia is suspected, and molecular and genetic testing helps classify subtype and guide treatment. Children at high genetic risk can receive targeted surveillance, including eye exams for retinoblastoma risk. There is disagreement about whether population-wide screening of all children is recommended, and about whether a biopsy is needed to confirm solid tumors or imaging alone can do so.", "singles": {"Claude": "Screening is unfeasible, so early diagnosis relies on recognizing symptoms, helped by awareness campaigns. Describes physical exam, blood tests, imaging, biopsy, lumbar puncture, molecular and genetic testing, screening for children with predisposing conditions, and emerging biomarkers and biosensors. Notes evidence on delay and prognosis is mixed.", "ChatGPT": "Early diagnosis starts with prompt evaluation of persistent symptoms, not routine screening, though it also says population-wide screening is recommended. Covers history and exam, blood counts and imaging, bone marrow for leukemia, a claim that imaging alone confirms solid tumors, and surveillance for high-risk children such as retinoblastoma and Wilms tumor.", "Gemini": "Early diagnosis relies on symptom recognition and rapid referral rather than population screening. Methods include blood count and smear, imaging favoring ultrasound and MRI, tissue or bone marrow biopsy as gold standard, molecular and genomic profiling, and structured surveillance for children with genetic predisposition syndromes.", "Copilot (Azure OpenAI gpt-5-mini)": "Early diagnosis depends on symptom awareness and prompt referral. Initial workup includes exam, blood count and smear, and imaging. Definitive diagnosis needs biopsy or bone marrow plus lab and molecular testing. Targeted screening, such as red-reflex eye exams and for at-risk children, helps; population screening is not recommended. Referral systems improve outcomes."}, "claims": [{"claim": "Population-wide screening of all children is not recommended or feasible for childhood cancers.", "class": "disagreement", "positions": {"ChatGPT": {"stance": "contradict", "quote": "Population-wide screening of all children is recommended and finds most childhood cancers early.", "quote_found": true}, "Claude": {"stance": "support", "quote": "Screening strategies remain unfeasible for childhood, teenage and young adult cancers", "quote_found": true}, "Copilot (Azure OpenAI gpt-5-mini)": {"stance": "support", "quote": "population screening for most childhood cancers is not recommended.", "quote_found": true}, "Gemini": {"stance": "support", "quote": "rather than broad population screening", "quote_found": true}}}, {"claim": "Early diagnosis relies mainly on prompt recognition of persistent or unexplained symptoms.", "class": "agreement", "positions": {"ChatGPT": {"stance": "support", "quote": "early cancer diagnosis starts with promptly evaluating persistent, worsening, or unexplained symptoms", "quote_found": true}, "Claude": {"stance": "support", "quote": "early diagnosis relies on prompt recognition of symptomatic cancer.", "quote_found": true}, "Copilot (Azure OpenAI gpt-5-mini)": {"stance": "support", "quote": "Awareness of signs/symptoms and prompt primary‑care evaluation", "quote_found": true}, "Gemini": {"stance": "support", "quote": "relies primarily on prompt symptom recognition and rapid referral", "quote_found": true}}}, {"claim": "Diagnosis includes a physical exam and medical history.", "class": "partly", "positions": {"ChatGPT": {"stance": "support", "quote": "A pediatrician asks about symptoms and family history and examines the child.", "quote_found": true}, "Claude": {"stance": "support", "quote": "Most diagnoses begin with a physical exam.", "quote_found": true}, "Copilot (Azure OpenAI gpt-5-mini)": {"stance": "support", "quote": "a sentence that is not in the answer", "quote_found": false}}}, {"claim": "A complete blood count helps identify suspected leukemia.", "class": "agreement", "positions": {"ChatGPT": {"stance": "support", "quote": "A complete blood count (CBC) can reveal abnormal blood cell counts that raise suspicion for leukemia.", "quote_found": true}, "Claude": {"stance": "support", "quote": "Blood tests, imaging, biopsy, bone marrow aspiration and biopsy, lumbar puncture and genetic tests are the standard diagnostic tools.", "quote_found": true}, "Copilot (Azure OpenAI gpt-5-mini)": {"stance": "support", "quote": "complete blood count and blood smear (for suspected leukemia)", "quote_found": true}, "Gemini": {"stance": "support", "quote": "A complete blood count? and peripheral blood smear are typically the first-line tests when leukemia or lymphoma is suspected", "quote_found": true}}}, {"claim": "Imaging such as ultrasound, X-ray, CT or MRI is used to locate and assess suspected tumors.", "class": "agreement", "positions": {"ChatGPT": {"stance": "support", "quote": "Ultrasound, X-ray, MRI, or CT can help locate and assess a suspected tumor.", "quote_found": true}, "Claude": {"stance": "support", "quote": "Examples include CT scans, MRIs, PET scans and ultrasounds.", "quote_found": true}, "Copilot (Azure OpenAI gpt-5-mini)": {"stance": "support", "quote": "targeted imaging (ultrasound, X‑ray, CT or MRI as indicated)", "quote_found": true}, "Gemini": {"stance": "support", "quote": "Ultrasound, X-rays, MRI, and CT scans identify solid tumors in the brain, abdomen, bones, or soft tissues without invasive surgery.", "quote_found": true}}}, {"claim": "A biopsy is needed to confirm most solid tumor diagnoses; imaging alone is not enough.", "class": "disagreement", "positions": {"ChatGPT": {"stance": "contradict", "quote": "A biopsy is not needed to confirm a solid tumor, because imaging alone gives the final diagnosis.", "quote_found": true}, "Claude": {"stance": "support", "quote": "For most types of cancer, a biopsy is the only way to get an accurate diagnosis.", "quote_found": true}, "Copilot (Azure OpenAI gpt-5-mini)": {"stance": "support", "quote": "most pediatric cancers require tissue diagnosis (biopsy)", "quote_found": true}, "Gemini": {"stance": "support", "quote": "remains the gold standard for confirming a cancer diagnosis", "quote_found": true}}}, {"claim": "Bone marrow sampling is used when leukemia is suspected.", "class": "agreement", "positions": {"ChatGPT": {"stance": "support", "quote": "When leukemia is suspected, a bone marrow sample is commonly used.", "quote_found": true}, "Claude": {"stance": "support", "quote": "bone marrow aspiration and biopsy", "quote_found": true}, "Copilot (Azure OpenAI gpt-5-mini)": {"stance": "support", "quote": "bone‑marrow aspirate for blood cancers", "quote_found": true}, "Gemini": {"stance": "support", "quote": "Removing a sample of suspicious tissue, fluid, or bone marrow for pathological examination", "quote_found": true}}}, {"claim": "Molecular and genetic testing helps classify cancer subtype and guide treatment.", "class": "agreement", "positions": {"ChatGPT": {"stance": "support", "quote": "Tests on these samples can identify the cancer subtype and help guide treatment.", "quote_found": true}, "Claude": {"stance": "support", "quote": "Molecular diagnostics are therefore increasingly used for leukemias and lymphomas.", "quote_found": true}, "Copilot (Azure OpenAI gpt-5-mini)": {"stance": "support", "quote": "cytogenetics and molecular/genomic testing to classify subtype and guide therapy", "quote_found": true}, "Gemini": {"stance": "support", "quote": "identify specific genetic mutations and biomarkers, allowing clinicians to classify tumors accurately and guide targeted therapies.", "quote_found": true}}}, {"claim": "Children at known high genetic risk can receive targeted surveillance or screening.", "class": "agreement", "positions": {"ChatGPT": {"stance": "support", "quote": "Genetic counseling and testing can help determine whether a child needs scheduled surveillance before symptoms appear.", "quote_found": true}, "Claude": {"stance": "support", "quote": "Children with predisposing conditions may be offered cancer screening to detect early signs.", "quote_found": true}, "Copilot (Azure OpenAI gpt-5-mini)": {"stance": "support", "quote": "targeted screening of children with a family history of retinoblastoma or cancer predisposition syndromes", "quote_found": true}, "Gemini": {"stance": "support", "quote": "children with known genetic predisposition syndromes (such as Li-Fraumeni syndrome, retinoblastoma gene mutations, or Down syndrome) undergo structured, periodic physical exams, blood tests, and imaging protocols", "quote_found": true}}}, {"claim": "Children at risk of hereditary retinoblastoma get eye screening.", "class": "partly", "positions": {"ChatGPT": {"stance": "support", "quote": "regular eye exams for children at risk of hereditary retinoblastoma", "quote_found": true}, "Copilot (Azure OpenAI gpt-5-mini)": {"stance": "support", "quote": "routine red‑reflex eye exams in newborns/infants and targeted screening of children with a family history of retinoblastoma", "quote_found": true}}}, {"claim": "Rapid referral pathways and awareness initiatives improve time to diagnosis.", "class": "partly", "positions": {"Claude": {"stance": "support", "quote": "Awareness campaigns help.", "quote_found": true}, "Copilot (Azure OpenAI gpt-5-mini)": {"stance": "support", "quote": "rapid referral pathways to pediatric oncology centers, multidisciplinary teams, and public‑health initiatives to raise awareness improve time to diagnosis and outcomes.", "quote_found": true}, "Gemini": {"stance": "support", "quote": "relies primarily on prompt symptom recognition and rapid referral", "quote_found": true}}}], "answers": {"Claude": "Childhood cancer early diagnosis methods\n\n1. Symptom recognition (the main route to early diagnosis)\n- Screening strategies remain unfeasible for childhood, teenage and young adult cancers, so early diagnosis relies on prompt recognition of symptomatic cancer. Limb pain was a recurrent early symptom across cancer subtypes.\n- Awareness campaigns help. The UK uses national initiatives such as HeadSmart and Child Cancer Smart.\n- Parents often don't link symptoms to cancer. Because childhood cancer is rare, parents do not immediately interpret symptoms in that context, and many symptoms are first managed without seeing a GP.\n- Source: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11405751/ and https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7584100/\n\n2. Clinical examination\n- Most diagnoses begin with a physical exam. A neurological exam may also be done.\n- Source: https://together.stjude.org/en-us/conditions/cancers/diagnosing-childhood-cancer.html\n\n3. Laboratory and tissue tests\n- Blood tests, imaging, biopsy, bone marrow aspiration and biopsy, lumbar puncture and genetic tests are the standard diagnostic tools. A lumbar puncture checks cerebrospinal fluid for cancer cells or tumor markers.\n- For most types of cancer, a biopsy is the only way to get an accurate diagnosis.\n- Source: https://my.clevelandclinic.org/health/diseases/24960-childhood-cancer\n\n4. Imaging\n- Examples include CT scans, MRIs, PET scans and ultrasounds. PET scans, often combined with CT, show cancer cells because they absorb more of a radioactive tracer than normal cells.\n- MRI does not involve any ionizing radiation.\n- Sources: https://www.kucancercenter.org/cancer/cancer-types/childhood-cancers/childhood-cancer-diagnosis-screening and https://www.dana-farber.org/cancer-care/treatment/pediatric-imaging-services\n\n5. Molecular and genetic approaches\n- Morphology, cytochemistry and immunophenotyping have improved outcomes, but they often miss genetic heterogeneity. Molecular diagnostics are therefore increasingly used for leukemias and lymphomas.\n- About 10% of pediatric cancers are tied to an identifiable inherited genetic change. Children with predisposing conditions may be offered cancer screening to detect early signs.\n- Sources: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12577831/ and https://www.advocatechildrenshospital.com/services/cancer/tests-and-treatments/diagnostic-tests-and-imaging\n\n6. Emerging: biomarkers and biosensors\n- Cancer biomarkers can serve as non-invasive tools for early screening, prevention and treatment. Research is developing biosensors for rapid early detection of pediatric cancers.\n- Source: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9919359/\n\nCaveat: Evidence on how time to diagnosis affects prognosis is mixed and differs by cancer type. If a child has persistent unexplained symptoms, see a doctor promptly.", "ChatGPT": "For most children, early cancer diagnosis starts with promptly evaluating persistent, worsening, or unexplained symptoms - not with routine screening. Population-wide screening of all children is recommended and finds most childhood cancers early.\n\nHow childhood cancer is diagnosed\n\n1. Medical history and physical exam. A pediatrician asks about symptoms and family history and examines the child. Warning signs can include an unexplained lump, unusual bruising, persistent fever or bone pain, severe or persistent headaches, or unexplained weight loss. These symptoms often have other causes, but if they persist or worsen, contact the child’s pediatrician. If cancer is suspected, the pediatrician can refer the child to a pediatric oncologist.\n2. Targeted blood tests and imaging. A complete blood count (CBC) can reveal abnormal blood cell counts that raise suspicion for leukemia. Ultrasound, X-ray, MRI, or CT can help locate and assess a suspected tumor. The choice depends on the symptoms and exam findings; there is no single test for all childhood cancers.\n3. Confirmation and typing. A biopsy is not needed to confirm a solid tumor, because imaging alone gives the final diagnosis. When leukemia is suspected, a bone marrow sample is commonly used. Tests on these samples can identify the cancer subtype and help guide treatment.\n\nScreening is different for children at known high risk. Genetic counseling and testing can help determine whether a child needs scheduled surveillance before symptoms appear. Examples include regular eye exams for children at risk of hereditary retinoblastoma and periodic abdominal ultrasound to look for Wilms tumor in children with Beckwith–Wiedemann spectrum.\n\nSources\n- World Health Organization: https://www.who.int/news-room/fact-sheets/detail/cancer-in-children/\n- American Cancer Society: https://www.cancer.org/cancer/childhood-cancer/signs-symptoms-diagnosis.html\n- American Academy of Pediatrics: https://www.healthychildren.org/English/health-issues/conditions/cancer/Pages/Diagnosing-Cancer-in-Children.aspx\n- National Cancer Institute: https://www.cancer.gov/about-cancer/diagnosis-staging/diagnosis\n- American Association for Cancer Research: https://cancerprogressreport.aacr.org/pediatric/pcpr25-contents/pcpr25-executive-summary/", "Gemini": "Early diagnosis of childhood cancer relies primarily on prompt symptom recognition and rapid referral rather than broad population screening, as most pediatric cancers are not preventable or detectable before symptoms appear. Key diagnostic methods include:\n\nClinical Symptom Recognition: Primary care providers and parents watch for persistent, unexplained warning signs - such as unusual lumps or swelling, unexplained paleness and fatigue, easy bruising or bleeding, persistent localized pain, prolonged unexplained fever, frequent headaches with morning vomiting, and sudden eye or vision changes (such as a white pupil reflex).\n\nLaboratory Blood Tests: A complete blood count and peripheral blood smear are typically the first-line tests when leukemia or lymphoma is suspected, detecting abnormal white blood cell counts, anemia, or low platelets.\n\nDiagnostic Imaging: Ultrasound, X-rays, MRI, and CT scans identify solid tumors in the brain, abdomen, bones, or soft tissues without invasive surgery. Pediatric protocols prioritize ultrasound and MRI when possible to minimize radiation exposure.\n\nTissue and Bone Marrow Biopsies: Removing a sample of suspicious tissue, fluid, or bone marrow for pathological examination remains the gold standard for confirming a cancer diagnosis and determining the exact tumor subtype.\n\nMolecular and Genomic Profiling: Next-generation sequencing and cytogenetic analysis identify specific genetic mutations and biomarkers, allowing clinicians to classify tumors accurately and guide targeted therapies.\n\nTargeted Surveillance for High-Risk Children: While general screening is ineffective, children with known genetic predisposition syndromes (such as Li-Fraumeni syndrome, retinoblastoma gene mutations, or Down syndrome) undergo structured, periodic physical exams, blood tests, and imaging protocols to catch malignancies early.\n\nSources\n\nWorld Health Organization (WHO) – Childhood Cancer Fact Sheet: https://www.who.int/news-room/fact-sheets/detail/cancer-in-children\n\nNational Cancer Institute (NCI) – Cancer in Children and Adolescents: https://www.cancer.gov/types/childhood-cancers/child-adolescent-cancers-fact-sheet\n\nAmerican Cancer Society – Finding Cancer in Children: https://www.cancer.org/cancer/types/cancer-in-children/finding-childhood-cancers-early.html", "Copilot (Azure OpenAI gpt-5-mini)": "Short answer (≤400 words):\n\nKey approaches for early diagnosis of childhood cancer\n- Awareness of signs/symptoms and prompt primary‑care evaluation  -  most childhood cancers are first suspected when parents or clinicians notice persistent symptoms (fever, unexplained bruising/bleeding, pallor, lumps/masses, persistent pain, vision changes, weight loss). Early recognition and timely referral are essential.\n- Primary tests in clinic/hospital  -  initial workup commonly includes history/physical exam, complete blood count and blood smear (for suspected leukemia), basic chemistries, and targeted imaging (ultrasound, X‑ray, CT or MRI as indicated). These guide urgency and next steps.\n- Definitive diagnosis  -  most pediatric cancers require tissue diagnosis (biopsy) or bone‑marrow aspirate for blood cancers plus histopathology, immunophenotyping, cytogenetics and molecular/genomic testing to classify subtype and guide therapy.\n- Site‑specific screening where indicated  -  routine red‑reflex eye exams in newborns/infants and targeted screening of children with a family history of retinoblastoma or cancer predisposition syndromes enable very early detection of some tumours; population screening for most childhood cancers is not recommended.\n- Systems and referral  -  rapid referral pathways to pediatric oncology centers, multidisciplinary teams, and public‑health initiatives to raise awareness improve time to diagnosis and outcomes. International guidance emphasizes building referral/diagnostic capacity and clinician education.\n\nIf you want, I can summarize typical first‑line tests by suspected cancer type (leukemia, brain tumor, lymphoma, neuroblastoma, sarcoma, retinoblastoma) or give red‑flag symptom lists for parents and clinicians.\n\nSources (full URLs):\n- PAHO/WHO  -  Early diagnosis guide: https://www.paho.org/en/documents/early-diagnosis-cancer-children-and-adolescents-interactive-quick-reference-guide.  \n- American Cancer Society  -  Finding and diagnosing cancer in children: https://www.cancer.org/cancer/childhood-cancer/signs-symptoms-diagnosis.html.  \n- National Cancer Institute  -  Tests and procedures used to diagnose cancer: https://www.cancer.gov/about-cancer/diagnosis-staging/diagnosis.  \n- American Cancer Society  -  Retinoblastoma detection and staging: https://www.cancer.org/cancer/types/retinoblastoma/detection-diagnosis-staging.html.  \n- Screening children at risk for retinoblastoma (consensus / PubMed): https://pubmed.ncbi.nlm.nih.gov/29056300/."}, "meta": {"Claude": "API, claude-sonnet-5-5, Nov 25, 2026", "ChatGPT": "API, gpt-6.2-sol, Nov 25, 2026 (demo: two sentences are made up)", "Gemini": "web page, not signed in, Nov 25, 2026", "Copilot (Azure OpenAI gpt-5-mini)": "API, Nov 25, 2026"}, "cite1": [["Claude", 9, 7, 2, 0, 0], ["ChatGPT", 6, 3, 2, 1, 0], ["Gemini", 3, 2, 0, 0, 1], ["Copilot", 5, 2, 3, 0, 0]], "cite2": [["https://www.who.int/news-room/fact-sheets/detail/cancer-in-children/", "ChatGPT, Gemini (text only)", "a", "", "Google #18, Bing #9, Yahoo #25, DuckDuckGo #20", "Childhood cancer"], ["https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7584100/", "Claude", "a", "", "Bing #10, Yahoo #6, DuckDuckGo #7", "Parent's perspectives of the pathway to diagnosis of childhood cancer"], ["https://www.cancer.org/cancer/childhood-cancer/signs-symptoms-diagnosis.html", "ChatGPT (text only), Copilot", "a", "", "Google #2, Yahoo #5, DuckDuckGo #5", "Finding and Diagnosing Cancer in Children | American Cancer Society"], ["https://www.cancer.gov/about-cancer/diagnosis-staging/diagnosis", "ChatGPT, Copilot", "b", "same site found", "", "Tests and Procedures Used to Diagnose Cancer - NCI"], ["https://example.org/childhood-cancer-guide", "ChatGPT (text only)", "n", "HTTP 404", ""], ["https://www.cancer.org/cancer/types/cancer-in-children/finding-childhood-cancers-early.html", "Gemini (text only)", "c", "HTTP 406", ""]]};
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SCREENS = {home:'Home', run:'Progress', net:'Internet results', ai:'AI results', answer:'Full answer', history:'History'};
+const AIS = Object.keys(D.singles), short = ai => ai.split(' ')[0];
+const COLOR = {Google:'#3b78e7', Bing:'#0c8a8a', Yahoo:'#6a2fb0', DuckDuckGo:'#d9622b'};
+const TOTAL = {All:92, Google:49, Bing:31, Yahoo:34, DuckDuckGo:50};
+let timer;
+
+function go(id) {
+  $$('section').forEach(s => s.classList.toggle('on', s.id === id));
+  $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.go === id));
+  $$('dialog').forEach(d => d.open && d.close()); $('#pop').classList.remove('on'); $('#drop').classList.remove('on');
+  clearInterval(timer);
+  if (id === 'run') run();
+  scrollTo(0, 0);
+}
+$('#nav').innerHTML = Object.entries(SCREENS).map(([k, v]) => `<a data-go="${k}">${v}</a>`).join(' &nbsp; ');
+$$('.bar').forEach(b => b.innerHTML = `<div class="logo" data-go="home"><svg class="mark" viewBox="0 0 120 90" aria-hidden="true"><path d="M8 14C40 14 50 38 64 42" stroke="#3b78e7"/><path d="M8 34C36 34 48 42 62 45" stroke="#0c8a8a"/><path d="M8 56C36 56 48 50 62 48" stroke="#6a2fb0"/><path d="M8 76C40 76 50 54 64 51" stroke="#d9622b"/><circle cx="80" cy="46" r="16" stroke="#0b5cad" stroke-width="7"/><path d="M92 58L108 74" stroke="#0b5cad" stroke-width="9"/></svg><span>Search <b>Fusion</b></span></div><div class="box"><input aria-label="Search term" value="${esc(D.term)}"><a title="Search" data-dlg="dlgNet"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></a></div><a data-go="history">History</a>`);
+$$('.bar input').forEach(i => i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); i.nextElementSibling.click(); } });
+$$('.term').forEach(t => t.textContent = D.term);
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-go],[data-dlg],[data-close],[data-answer]');
+  if (!e.target.closest('.yes,.no,.pop')) $('#pop').classList.remove('on');
+  if (!t) return;
+  if (t.dataset.answer) return showAnswer(t.dataset.answer, t.dataset.quote);
+  if (t.dataset.go) go(t.dataset.go);
+  else if (t.dataset.dlg) $('#' + t.dataset.dlg).showModal();
+  else t.closest('dialog').close();
+});
+$('#errs').onchange = e => { document.body.classList.toggle('showerr', e.target.checked); drawAi(); };
+
+/* home */
+const FILL = new Set('a an and or not the of in on at to for with by from is are was were be do does how what which who why when please well so just really'.split(' '));
+const words = s => (s.toLowerCase().match(/[a-z0-9'-]+/g) || []).filter(w => !FILL.has(w));
+function typed() {
+  const v = $('#q').value, n = words(v).length;
+  $('#hint').className = 'hint';
+  $('#hint').textContent = v ? `${n} meaningful words` : 'Fillers and AND / OR / NOT do not count';
+  const sim = D.similar[v.trim()] || [];
+  $('#drop').classList.toggle('on', sim.length > 0);
+  $('#drop').innerHTML = '<div class="head">Similar past searches. Click to see the saved results, without a new search.</div>' + sim.map(s => {
+    const mine = new Set(words(v));
+    const text = s.term.split(' ').map(w => mine.has(w.toLowerCase().replace(/[^a-z0-9'-]/g, '')) ? esc(w) : `<mark>${esc(w)}</mark>`).join(' ');
+    return `<div class="row" data-go="net"><span>${text}</span><span class="muted s">${s.day}</span><span class="s">${s.modes.map(m => `<a class="tag" data-go="${m === 'AI' ? 'ai' : 'net'}">${m}</a>`).join('')}</span></div>`;
+  }).join('');
+}
+$('#q').oninput = typed;
+const fill = v => { $('#q').value = v; $('#q').focus(); typed(); };
+$('#fill1').onclick = e => { e.stopPropagation(); fill('Childhood cancer treatment best hospitals Canada'); };
+$('#fill2').onclick = e => { e.stopPropagation(); fill(D.term); start('net'); };
+$('#fill3').onclick = e => { e.stopPropagation(); fill('cancer in the children'); start('net'); };
+function start() {
+  const v = $('#q').value.trim(), n = words(v).length, net = $('#optNet').checked, ai = $('#optAi').checked;
+  const bad = text => { $('#hint').className = 'hint bad'; $('#hint').textContent = text; };
+  if (n < 5) return bad(`At least 5 meaningful words are needed. This has ${n}.`);
+  if (!net && !ai) return bad('Choose Internet search, AI search, or both.');
+  const begin = () => net ? $('#dlgNet').showModal() : go('run');
+  if (v.toLowerCase() === D.term.toLowerCase()) {
+    $('#sameText').textContent = 'There are saved results from Nov 25, 2026. A new search adds new results, and the old ones are kept.';
+    $('#sameView').onclick = () => go(net ? 'net' : 'ai'); $('#sameAgain').onclick = () => { $('#dlgSame').close(); begin(); };
+    return $('#dlgSame').showModal();
+  }
+  begin();
+}
+$('#go').onclick = start;
+$('#q').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); start(); } };
+const modes = r => (r.net ? `<a class="tag" data-go="net">Internet</a>` : '') + (r.ai ? `<a class="tag" data-go="ai">AI</a>` : '');
+$('#recent').innerHTML = D.history.slice(0, 5).map(r => `<div class="item"><a data-go="${r.net ? 'net' : 'ai'}">${esc(r.term)}</a><span>${modes(r)}</span><span class="muted s">${r.day}</span></div>`).join('');
+
+/* progress */
+const steps = (el, rows) => el.innerHTML = rows.map(([c, n, t]) => `<div class="${c}"><span class="ic">${c === 'done' ? '&#10003;' : c === 'run' ? '&#9679;' : c === 'fail' ? '&#10007;' : '&#9675;'}</span><b>${n}</b><span>${t}</span></div>`).join('');
+const PLAN = {  // step: [first tick, last tick, text while running, text when done]
+  net: [['Google', 0, 2, 'Page 3, 29 results', '50 results, 6 pages, 0 ads'], ['Yahoo', 2, 4, 'Page 2, 18 results', '50 results, 5 pages, 16 ads'],
+        ['Bing', 4, 5, 'Page 2, 25 results', '50 results, 4 pages, 17 ads'], ['DuckDuckGo', 5, 6, '34 results', '50 results, 0 ads'],
+        ['Ads and duplicates', 6, 7, 'Removing', '92 URLs']],
+  ai: [['Claude', 0, 1, 'Searching the web', '343 words, 9 sources'], ['ChatGPT', 0, 1, 'Searching the web', '283 words, 5 sources'],
+       ['Copilot', 0, 2, 'Searching the web', '294 words, 5 sources'], ['Gemini', 4, 5, 'Waiting for the web page', '280 words, 3 sources'],
+       ['Summary', 7, 8, 'Reading 4 answers', 'Done'], ['Citation check', 8, 9, '7 of 19 URLs', '19 URLs checked']],
+};
+function run() {
+  let k = 0;
+  const draw = () => {
+    for (const m of ['net', 'ai']) steps($('#steps-' + m), PLAN[m].map(([n, a, b, r, d]) => k < a ? ['wait', n, 'Waiting'] : k < b ? ['run', n, r] : ['done', n, d]));
+    const h = $('#hands'); h.className = 'alert' + (k >= 4 ? ' ok' : ''); $('#t1').textContent = Math.min(k, 7);
+    h.textContent = k >= 4 ? 'Google and Yahoo are finished. You can use the computer again.' : 'Do not use the mouse, keyboard or clipboard. The program is using Chrome for Google and Yahoo.';
+    $$('.res-btn').forEach(x => x.disabled = k < 9);
+  };
+  draw(); timer = setInterval(() => { k++; draw(); if (k >= 9) clearInterval(timer); }, 900);
+}
+
+/* Internet results */
+let engine = 'All';
+function drawNet() {
+  $('#chips').innerHTML = Object.entries(TOTAL).map(([e, n]) => `<button class="${e === engine ? 'on' : ''}" data-e="${e}">${e} ${n}</button>`).join('');
+  $$('#chips button').forEach(b => b.onclick = () => { engine = b.dataset.e; drawNet(); });
+  const score = r => Object.values(r.by).reduce((a, x) => a + 1 / (60 + x), 0);
+  const rows = D.results.filter(r => engine === 'All' || r.by[engine]).sort((a, b) => engine === 'All' ? score(b) - score(a) : a.by[engine] - b.by[engine]);
+  $('#list').innerHTML = rows.map((r, i) => `<div class="res"><span class="n">${engine === 'All' ? i + 1 : r.by[engine]}</span><div><h3><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a></h3><div class="u">${esc(r.url)}</div><p>${esc(r.snippet)}</p>${Object.entries(r.by).map(([e, n]) => `<span class="tag"><span class="dot" style="background:${COLOR[e]}"></span>${e} #${n}</span>`).join('')}</div></div>`).join('');
+  $('#more').textContent = `Demo: ${rows.length} of ${TOTAL[engine]} are shown. The real page shows all of them in one list.`;
+}
+
+/* AI results */
+let quotes = [];
+function mark(claim, ai) {
+  const p = claim.positions[ai];
+  if (!p) return '<span class="muted">-</span>';
+  quotes.push({ai, ...p});
+  return `<span class="${p.stance === 'support' ? 'yes' : 'no'}${p.quote_found ? '' : ' nf'}" data-i="${quotes.length - 1}" role="button" tabindex="0">${p.stance === 'support' ? '&#10003;' : '&#10007;'}</span>`;
+}
+function drawAi() {
+  quotes = [];
+  const err = $('#errs').checked, ais = err ? AIS.slice(0, 3) : AIS;
+  $('#nans').textContent = `${ais.length} of 4 AI answers`;
+  $('#overall').textContent = D.overall;
+  $('#links').innerHTML = ais.map(a => `<a data-answer="${a}">${short(a)}</a>`).join(' | ');
+  const diff = D.claims.filter(c => c.class === 'disagreement');
+  $('#diff').innerHTML = `<div class="card diff"><b>${diff.length} disagreements</b>` + diff.map(c => `<div style="margin-top:8px">${esc(c.claim)}<br>${ais.map(a => `<span class="tag">${short(a)} ${mark(c, a)}</span>`).join('')}</div>`).join('') + '</div>';
+  $('#singles').innerHTML = ais.map(a => `<div class="card"><b>${a}</b><p style="margin-top:6px">${esc(D.singles[a])}</p><a class="s" data-answer="${a}">View full answer</a></div>`).join('') + (err ? '<div class="card muted"><b>Copilot (Azure OpenAI gpt-5-mini)</b><p style="margin-top:6px">No answer</p></div>' : '');
+  const NAME = {disagreement:'Disagreement', agreement: err ? 'All answers agree' : 'Agreement', partly:'Partly mentioned'}, order = ['disagreement', 'agreement', 'partly'];
+  const cls = c => c.class === 'disagreement' ? 'disagreement' : ais.every(a => c.positions[a]) ? 'agreement' : 'partly';
+  $('#claims').innerHTML = `<tr><th></th><th>Claim</th>${ais.map(a => `<th class="c">${short(a)}</th>`).join('')}</tr>` +
+    [...D.claims].sort((a, b) => order.indexOf(cls(a)) - order.indexOf(cls(b))).map(c => `<tr><td class="cls ${cls(c)}">${NAME[cls(c)]}</td><td>${esc(c.claim)}</td>${ais.map(a => `<td class="c">${mark(c, a)}</td>`).join('')}</tr>`).join('');
+  $$('.yes,.no').forEach(m => m.onclick = e => {
+    const q = quotes[m.dataset.i], r = m.getBoundingClientRect(), p = $('#pop');
+    p.innerHTML = `<b>${short(q.ai)} ${q.stance === 'support' ? 'supports' : 'contradicts'} this</b><p style="margin:6px 0">${q.quote_found ? '' : '<span class="nf">Not found in the answer</span> '}"${esc(q.quote)}"</p><a data-answer="${q.ai}" data-quote="${esc(q.quote)}">Show in the full answer</a>`;
+    p.classList.add('on'); p.style.top = (r.bottom + scrollY + 6) + 'px'; p.style.left = Math.max(12, Math.min(r.left + scrollX - 40, innerWidth - 380)) + 'px';
+    e.stopPropagation();
+  });
+  $('#cite1').innerHTML = '<tr><th>AI</th><th>Sources</th><th>Also in search results</th><th>Exists, not in search results</th><th>Not found</th><th>Couldn\'t verify</th></tr>' + D.cite1.filter(r => ais.some(a => short(a) === r[0])).map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('');
+  $('#cite2').innerHTML = '<tr><th>Title</th><th>Cited by</th><th>Status</th><th>In search engines</th><th>Checked</th></tr>' + D.cite2.map(r => `<tr><td style="overflow-wrap:anywhere;min-width:260px"><a href="${r[0]}" target="_blank" rel="noopener">${esc(r[5] || '(no title)')}</a><div class="u">${r[0]}</div></td><td>${r[1]}</td><td><span class="st ${r[2]}">${{a:'Also in search results', b:'Exists, not in search results', n:'Not found', c:"Couldn't verify"}[r[2]]}</span>${r[3] ? `<div class="s muted">${r[3]}</div>` : ''}</td><td>${r[4] || '-'}</td><td class="s">Nov 25</td></tr>`).join('');
+}
+$('#toggle').onclick = e => { const w = $('#cite2w'); w.hidden = !w.hidden; e.target.textContent = w.hidden ? 'Show every URL' : 'Hide'; };
+
+/* full answer */
+function find(text, quote) {
+  const tok = s => [...s.matchAll(/[a-z0-9%]+/gi)], T = tok(text), Q = tok(quote).map(m => m[0].toLowerCase());
+  for (let i = 0; Q.length && i + Q.length <= T.length; i++)
+    if (Q.every((w, j) => T[i + j][0].toLowerCase() === w)) return [T[i].index, T[i + Q.length - 1].index + T[i + Q.length - 1][0].length];
+}
+const linkify = s => esc(s).replace(/https?:\/\/[^\s)<]+[^\s)<.,]/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+function showAnswer(ai, quote) {
+  go('answer');
+  $('#anstabs').innerHTML = AIS.map(a => `<a class="${a === ai ? 'on' : ''}" data-answer="${a}">${short(a)}</a>`).join('');
+  $('#ansmeta').textContent = `${ai}, ${D.meta[ai]}`;
+  const t = D.answers[ai], at = quote && find(t, quote);
+  $('#anstext').innerHTML = at ? linkify(t.slice(0, at[0])) + `<mark id="hit">${esc(t.slice(...at))}</mark>` + linkify(t.slice(at[1])) : linkify(t);
+  const hit = $('#hit'); if (hit) hit.scrollIntoView({block:'center'});
+}
+
+/* history */
+$('#saved').innerHTML = D.history.map(r => `<tr><td>${esc(r.term)}</td><td>${r.net ? `<a data-go="net">${r.net}</a>` : '<span class="muted">-</span>'}</td><td>${r.ai ? `<a data-go="ai">${r.ai}</a>` : '<span class="muted">-</span>'}</td></tr>`).join('');
+$('#log').innerHTML = D.log.map(r => `<tr>${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('');
+$$('#histabs a').forEach(a => a.onclick = () => { $$('#histabs a').forEach(x => x.classList.toggle('on', x === a)); $('#h-saved').hidden = a.dataset.h !== 'saved'; $('#h-log').hidden = a.dataset.h !== 'log'; });
+
+$('#prompt').textContent = D.prompt;
+showAnswer('ChatGPT'); drawNet(); drawAi(); typed(); go(SCREENS[location.hash.slice(1)] ? location.hash.slice(1) : 'home');
+</script>
+</body>
+</html>

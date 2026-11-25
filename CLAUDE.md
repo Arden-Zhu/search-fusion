@@ -10,9 +10,11 @@ Read these first:
 
 - `doc/DSE I2400 PROJECT  OUTLINE.docx` (note the double space in the filename): the course spec.
 - `doc/requirements-digest.md`: what the spec asks, our understanding of it, test results, and the features we plan to build. No decisions here.
+- `doc/database-design.md` and `sql/schema.sql`: the 16 tables of `DE_WEB_SEARCH`. Pending table changes are in `doc/table-design-todo.md`.
+- `doc/gui-design.md` and `doc/gui-layout.html`: the GUI (named Search Fusion), its pages and operations, and a clickable layout demo.
 - `doc/decisions.md`: every decision with its reason and date, plus what is still pending. The only place to record a decision. Where it differs from the spec (for example SQL Server instead of MySQL/PostgreSQL, and no OCR), it wins.
 
-Both are in Chinese with tech terms, code and URLs kept in English. Keep them short: only what the spec says plus what the user explicitly approves, no requirement ID codes.
+These are in Chinese with tech terms, code and URLs kept in English. Keep them short: only what the spec says plus what the user explicitly approves, no requirement ID codes.
 
 `doc/REQUIREMENTS.md` is on hold and out of date. Do not use or edit it.
 

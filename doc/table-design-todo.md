@@ -4,11 +4,10 @@
 
 ## 要改
 
-（无）
+- [ ] `search` 删掉 `mode`：一个 Search 按钮可以同时做 Internet search 和 AI search，一次搜索做了哪些，从 `search_source` 看出。`ix_search_term` 改成 `(term_id, started_at)`。
 
 ## 先不讨论
 
-- GUI 的设计。
 - View 需要时再建，不一定展示。
 
 ## 不改
