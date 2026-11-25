@@ -7,6 +7,9 @@
 | 决定 | 理由 | 日期 |
 |---|---|---|
 | 用 SQL Server 2025 | 本机已安装；教授说任何 database 都可以；原生支持 vector，适合做相似历史搜索 | 11-25 |
+| Database 的名字是 `DE_WEB_SEARCH`，开始写代码时再建 | 我的要求。原文 step 1 写的是 `MY_CUSTOM_BOT` | 11-25 |
+| Table 设计定下来：16 张 tables，见 [database-design.md](database-design.md) | 已和两份文件逐条对照，并用真实数据测试 | 11-25 |
+| 记录用户的每次动作：新搜索，或查看旧结果。不记录用户，没有用户表 | 我的要求；本机一个人用 | 11-25 |
 | Search term 至少 5 个词，GUI 里用户输入的也一样，不够就提示 | 原文要求 4-5 个词 | 11-24 |
 
 ## 搜索和提取
@@ -49,12 +52,16 @@
 | Copilot：用 Azure OpenAI（Azure for Students）的 `gpt-5-mini` 代替，GUI 标注为 "Copilot (Azure OpenAI gpt-5-mini)" | 教授建议，因为 CCNY 的 Copilot 不含 API；测试成功，能联网搜索 | 11-25 |
 | Summary 用 Claude API 生成 | 有 API credits | 11-24 |
 | Claude API 用 Sonnet 5.5（`claude-sonnet-5-5`） | 我的要求 | 11-25 |
+| 每个 AI 的回答各有一份 summary，四个回答再合起来有一份 | 原文 step 18 没有说是哪一种，两种都做 | 11-25 |
+| 补了新回答，要重做 summary | 否则新回答不在 summary 里 | 11-25 |
+| Summary 调用失败时记录错误，修改程序后再调用一次 | 我的要求 | 11-25 |
 
 ## GUI
 
 | 决定 | 理由 | 日期 |
 |---|---|---|
 | 在普通浏览器里打开的本地网页 | 原文要求网页 GUI | 11-24 |
+| 搜索结果显示成和 Google 相似：title、URL、snippet | 教授回复 | 11-25 |
 | 至少显示 50 个 URL，按四个 engines 合并去重后计算 | 原文没有说明怎么算 | 11-24 |
 | 必须能显示历史搜索结果，不重新搜索。Internet search 和 AI search 都包括 | 教授在课上说过（凭记忆），presentation 时没有时间等在线搜索 | 11-25 |
 | 在线搜索时，先不做"Bing 和 DuckDuckGo 的结果先显示" | Presentation 展示历史结果，不需要 | 11-25 |
@@ -97,7 +104,7 @@
    - 在原回答里找不到的原句标黄，不算支持，也不算矛盾。
    - 某个 AI 失败时，至少有 2 个回答就照做，"共识"改成"所有拿到的回答都支持"，并写明缺了谁。只有 1 个时只显示回答，不做 summary。
    - 不做第二次检查，由用户点开原句自己判断。
-   - 有分歧的地方，在 GUI 显示 summary 时标出，不改 summary 的文字。
+   - 有分歧的地方，在 GUI 显示 summary 时标出，不改 summary 的文字。分歧列在 summary 下面，带各 AI 支持或反对的标记。
    - 观点数量、summary 字数、model 都是参数。
    - 表格下注明：共识不等于正确；ChatGPT 和 Copilot 这里都是 OpenAI 的 model。
 4. AI 引用核对：
@@ -107,13 +114,15 @@
    - 四个标签：Also in search results；Exists, not in search results（同一网站有其他网页时注明 same site found）；Not found；Couldn't verify（403、406、超时，或跳到了网站首页，附上链接）。
    - AI search 的最后一步自动做，结果和检查日期存进 database，看历史时不再检查。
    - 没做过 Internet search 的 term，只显示能否打开，并提示先做一次 Internet search。
-   - 每个 AI 一行小结，点开看每个 URL。
+   - 小结表每个 AI 一行：AI、Sources 和四个标签的数量。
+   - 明细表每个 URL 一行：Source、Cited by、Status、In search engines、Checked。
+   - API 没有标成引用、只写在回答文字里的 URL，在 Cited by 里标 (text only)，例如 `ChatGPT (text only)`。
 
 ## 其他
 
 | 决定 | 理由 | 日期 |
 |---|---|---|
-| 先不抓网页正文 | 等教授回复 | 11-25 |
+| 不抓网页正文，只保存和显示 title、URL、snippet | 教授回复：搜索结果显示成和 Google 相似，怎么做由我们决定。Google 的结果里没有正文 | 11-25 |
 | 用 conda 环境，文件为 `environment.yml` 和 `pyproject.toml` | 参照 `eisele_sers_ml` 项目 | 11-25 |
 | `REQUIREMENTS.md` 搁置，不再修改 | 太长 | 11-24 |
 | Digest 不再放决定，只放原文要求、我们的理解、测试结果和打算做的 features | 避免两处重复 | 11-25 |
@@ -131,5 +140,5 @@
 
 ## 待定
 
-- **等教授回复：** 要不要抓网页正文；讨论主题要不要写成书面回答。
+- **等教授回复：** 讨论主题要不要写成书面回答。
 - **还没测到：** Google 和 DuckDuckGo 的广告识别。
