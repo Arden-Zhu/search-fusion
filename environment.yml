@@ -1,0 +1,23 @@
+###############################################################################
+# Conda Environment for DSE I2400 Web Search Project
+###############################################################################
+# Setup instructions:
+#   Step 1: conda env create -f environment.yml
+#   Step 2: conda activate de-web-search
+#   Step 3: uv pip install -e .
+#
+# Refresh after dependency changes:
+#   conda env update -f environment.yml --prune
+###############################################################################
+
+name: de-web-search
+
+channels:
+  - conda-forge
+  - defaults
+
+dependencies:
+  - python=3.13
+  - pip
+  - uv
+  - ipykernel

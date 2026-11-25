@@ -1,0 +1,35 @@
+# To install new packages after updating this file:
+# conda activate de-web-search
+# cd C:\develop\de-web-search
+# uv pip install -e .
+
+[project]
+name = "de-web-search"
+version = "0.0.1"
+description = "DSE I2400 web search project: data ingestion engine and GUI"
+requires-python = ">=3.13"
+
+dependencies = [
+    # Browser automation. Drives the installed Microsoft Edge (channel="msedge"),
+    # so `playwright install` is not needed.
+    "playwright>=1.63.0",
+
+    # HTML parsing
+    "beautifulsoup4>=4.15.0",
+    "lxml>=6.1.0",
+
+    # Screenshots of Google pages
+    "pillow>=12.3.0",
+    "numpy>=2.0",
+]
+
+# No importable package yet. Remove this once src/ exists.
+[tool.setuptools]
+py-modules = []
+
+[tool.ruff]
+line-length = 99
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]

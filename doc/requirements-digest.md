@@ -1,0 +1,181 @@
+# Requirements Digest
+
+`DSE I2400 PROJECT  OUTLINE.docx` 的原文要求、我们的理解、测试结果，以及打算做的 features。决定见 [decisions.md](decisions.md)。
+
+## Steps 1-5: Database 和 search terms
+
+**原文要求**
+
+1. 创建 database `MY_CUSTOM_BOT`，用 MySQL 或 PostgreSQL。
+2. 创建 tables，保存 search terms、script 产生的数据和各步骤的结果。
+3. 每个 search term 至少 4-5 个词。原文的 5 个例子：
+   - Childhood cancer morbidity rate "ethnicity or race"
+   - Childhood cancer early diagnosis methods
+   - Childhood cancer immunotherapy success rate
+   - Childhood cancer treatment best hospitals USA
+   - Childhood cancer treatment best hospitals Europe Asia "Latin countries"
+4. Fillers、discourse markers 和类似的词不算词数。AND/OR/NOT 可以用，但也不算词数。
+5. 保存 search terms。
+
+**我们的理解**
+
+- 原文没有说明为什么要保存 search terms。我们推断主要是为了让每个结果（URL、AI 回答、summary）能对应到它的 search term。显示历史搜索结果也要用到它。
+
+## Steps 6-7: 搜索和提取结果
+
+**原文要求**
+
+6. 写一个 Python script，以 search term 为输入执行 Google search。原文附了一段 `webbrowser.open` 示例代码。
+7. 从搜索结果中获取 "URL data"（Extract）：(a) 自动截图，(b) 用 OCR 处理截图。
+
+**我们的理解**
+
+- Step 6 的代码只是示例。
+- Step 7 的 "URL data" 指搜索结果中的 URL 及其相关信息，不只是 URL。讨论主题 3 也写了 "URL data along with displayed info"。
+- 教授为什么建议 OCR，原文没有说明。我们推断：`webbrowser.open` 拿不到页面内容，只能截图再识别；教授也可能认为截图不算 scraping search engine（讨论主题 1-3）。
+- 在原文中，截图只用作 OCR 的输入，没有其他明确用途。
+
+**测试结果（Google 前 3 页，1 个 term）**
+
+- Playwright 访问 Google 第一次就出现 CAPTCHA，自己的 Chrome 没有出现。
+- 复制网页的方法找到 29 条结果，title、完整 URL、snippet 全部都有。广告识别还没测到，因为这几页没有广告。
+- 期间会占用屏幕和剪贴板，不能用电脑。
+
+## Steps 8-10: 保存原始结果，去广告和去重
+
+**原文要求**
+
+8. 把 URL list 存入 database，方法不限。
+9. 去掉广告，得到无广告的 URL list（Transform）。
+10. 去掉重复的 URL。
+
+**我们的理解**
+
+- Step 8 写的 "step 6" 应指 step 7 提取的结果。
+- Step 8 在去广告和去重之前，所以存的是原始数据，包括 title、URL、snippet、rank 和 ad 标记。
+
+## Steps 11-13: 保存清洗结果，加入其他 search engines
+
+**原文要求**
+
+11. 把清洗后的 URL list 存入 database。
+12. 修改 script，加入 Bing、Yahoo、DuckDuckGo 等。
+13. 用新 script 重复 "steps 4 & 5"。
+
+**我们的理解**
+
+- Step 11 写的 "step 9" 应指 steps 9-10 都做完后的结果。
+- Step 12 写的 "step 3 的 script" 应指 step 6 的 search script。
+- Step 13 的 "steps 4 & 5" 可能指 steps 7-8（提取并保存）。这是推测。实际做法是：用新 engines 搜索，提取结果，再存入 database。
+
+**翻页测试结果（term：Childhood cancer early diagnosis methods）**
+
+- 四家都能取到 50 个不重复的 organic URL：Google 6 页，Bing 6 页，Yahoo 8 页，DuckDuckGo 点 3 次 "More results"。
+- 四家各取前 50 条共 200 条，合并去重后是 103 个 URL。人工核对了这 200 条，没有问题。
+- 每家改为只取前 50 条原始结果（含广告）：Google 6 页，Bing 4 页，Yahoo 5 页，DuckDuckGo 仍是 3 次 "More results"。去广告、合并去重后是 92 个 URL。
+- Bing、Yahoo 和 DuckDuckGo 重复很多，Google 差别较大。
+- Bing 识别出 20 条广告，Yahoo 识别出 23 条。Google 和 DuckDuckGo 这次没有广告，还没测到。
+- Yahoo 用 Playwright 翻到第 2 页时返回 HTTP 500，用 Chrome 加复制没有问题。
+
+## Steps 14-15: 合并结果，自动化 ETL
+
+**原文要求**
+
+14. "Load the data from step 8 to add data from step 6."
+15. 写 Python code 自动化以上 ETL 步骤，script 要能循环不同的 search engines。
+
+**我们的理解**
+
+- Step 14 的原句不通。我们理解为把新 engines 的结果合并到已有结果里。所有 engines 共用一张清洗后的 table，去重后写入就完成了合并。
+- Step 15 是把 steps 6-14 写成一个 script，输入一个 search term，自动跑完四个 engines。
+
+## Steps 16-20: AI search 和 summary
+
+**原文要求**
+
+16. "Repeat step 7"，对象换成 Google Gemini、Microsoft Copilot、ChatGPT 和 Claude。
+17. 把每个 AI 的输出存入 database。
+18. 用你选择的 summarization engine 汇总这些输出。
+19. Summarization engine 通常要 license，可以考虑 Copilot，因为教授"据其所知" CUNY 有 license。
+20. 把 summary 存入 database。
+
+**我们的理解**
+
+- Step 16 是把同一个 search term 交给四个 AI，取得各自的回答，不必照搬截图和 OCR。
+- Step 18 是把同一个 term 的四个回答汇总成一份 summary。
+- Step 19 只是建议，不是必须用 Copilot。
+
+## GUI
+
+**原文要求**
+
+1. 做一个网页 GUI，让用户输入 search terms。
+2. 要美观。教授建议先仿照常见 search engine，再做改进。
+3. 两个选项：Internet search 和 AI search。
+4. 把用户输入的 term 交给 Data Ingestion Engine。
+5. Internet search 至少显示 50 个 URL。
+6. AI search 显示 summary，并带有 "embedded file links"，查看各个 AI 的回答。
+7. 完成。
+
+**我们的理解**
+
+- 用户可以输入任意 term，不限于原文的 5 个例子，并且要实际跑一遍 pipeline。
+- "file links" 指点击后能看到某个 AI 的完整回答，不一定是文件。
+
+## 讨论主题
+
+**原文要求**
+
+1. 什么时候 scrape：最好在去重和去广告之后，这样次数最少。因为 search engine 不允许单个 IP 大量 scraping。
+2. 最大的好处：真正的 scraping 不在 search engine 上做，而在原始网站上做。
+3. 挑战：需要一个 screen capture tool，收集并保存 URL 和页面显示的信息。
+
+**我们的理解**
+
+- 主题 2、3 里的 "step 1" 指主题 1 的做法，不是创建 database 的 step 1。
+- 这里的 scrape 指打开清洗后的 URL，抓取网页正文。Steps 1-20 和 GUI 都没有要求抓正文。
+- 主题 3 的 screen capture tool 就是 step 7a 的截图。
+
+## 打算做的 features
+
+### 教授要求的
+
+1. **历史搜索结果：** 教授在课上说过（凭记忆），presentation 时没有时间等在线搜索，所以会展示历史搜索结果。GUI 要能直接显示 database 里保存的结果，不重新搜索。Internet search 和 AI search 都包括。
+
+### 创意的
+
+教授说会对额外的创意加分。先完成基本要求，再做这些。
+
+1. **相似历史搜索：** 历史搜索结果的增强。把每个 search term 的 embedding 存入 database。用户输入新 term 时，显示语义相似的历史 terms 和搜索日期，由用户选择看旧结果还是重新搜索，不自动替换。相似度的门槛要实测。
+2. **综合排名：** 用各 engine 的 rank 算出总排名，并显示每个 URL 被哪些 engines 找到。
+3. **AI 共识与分歧：** Summary 分成四个 AI 都同意的和互相矛盾的。
+4. **AI 引用核对：** 检查 AI 引用的 URL 是否打得开，是否也出现在 search engines 的结果里，找出可能编造的来源。
+
+### AI 共识与分歧的做法
+
+1. 把四个回答匿名成 A、B、C、D，一起交给 Claude，按固定的 JSON 格式输出。和 summary 一次完成。
+2. 拆成观点。每个观点记录各 AI 是支持、矛盾还是没提到，并附上原文句子。"没提到"不等于"矛盾"。
+3. 用程序检查附的句子是否真的出现在原回答里，找不到就标出来。
+4. GUI 用表格显示，并写明共识不等于正确。
+
+局限：Claude 既是裁判又是选手，匿名只能减少偏向。
+
+### AI 引用核对的做法
+
+1. 取出 URL：API 返回的引用，或从人工导入的回答里找 URL。
+2. 每个 URL 只访问一次，只看能否打开，不抓正文。
+3. 用去重时的同一套 URL 规则，和 search engines 的结果比较：完全相同、同一网站或都没有。
+4. 打标签：
+
+| 情况 | 标签 |
+|---|---|
+| 能打开，也在搜索结果里 | 可信度较高 |
+| 能打开，但不在搜索结果里 | 存在，未被印证 |
+| 404 或域名不存在 | 可能是编造的或已失效 |
+| 403、超时等 | 无法核实 |
+
+局限：
+
+- 打不开，或不在搜索结果里，都不能证明是编造的。
+- Gemini 免费 API 不能联网搜索，它写的 URL 来自记忆，GUI 上要注明。
+- 只查来源是否存在，不查网页是否支持该观点。
