@@ -196,18 +196,16 @@ def load(cur):
     s = json.loads(Path("output/ai/summary_conflict_test.json").read_text(encoding="utf-8"))
     sid = new_id(
         cur,
-        "INSERT INTO summary (search_id, model, overall_summary, cost_usd) VALUES (?, ?, ?, ?)",
-        run, s["model"], s["summary_raw"], s["usd"],
+        "INSERT INTO summary (search_id, model, overall_summary, raw_json, cost_usd) VALUES (?, ?, ?, ?, ?)",
+        run, s["model"], s["overall_summary"], json.dumps(s["returned"]), s["usd"],
     )  # fmt: skip
-    for answer_id in answers.values():  # made up: no per-answer summaries exist yet
-        cur.execute("INSERT INTO answer_summary VALUES (?, ?, 'Made-up summary.')", sid, answer_id)
+    for ai, text in s["single_summaries"].items():
+        cur.execute("INSERT INTO answer_summary VALUES (?, ?, ?)", sid, answers[NAMES[ai]], text)
     for no, c in enumerate(s["claims"], 1):
         cid = new_id(
             cur, "INSERT INTO claim (summary_id, claim_no, claim_text) VALUES (?, ?, ?)", sid, no, c["claim"]
         )
         for ai, p in c["positions"].items():
-            if p["stance"] == "not_mentioned":
-                continue
             cur.execute(
                 "INSERT INTO claim_position VALUES (?, ?, ?, ?, ?)", cid, answers[NAMES[ai]],
                 p["stance"], p["quote"], p["quote_found"],

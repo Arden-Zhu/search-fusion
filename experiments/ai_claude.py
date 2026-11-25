@@ -133,7 +133,8 @@ def main():
     (OUT / "claude.json").write_text(
         json.dumps(result, indent=1, ensure_ascii=False), encoding="utf-8"
     )
-    (OUT / "claude.md").write_text(to_markdown(result), encoding="utf-8")
+    # not claude.md: on Windows, Claude Code would read that as a CLAUDE.md file
+    (OUT / "answer_claude.md").write_text(to_markdown(result), encoding="utf-8")
 
     print(f"model {last.model} | stop {last.stop_reason} | {seconds:.0f} s | requests {len(responses)}")
     print(f"tokens {tokens} | about ${usd:.4f}")

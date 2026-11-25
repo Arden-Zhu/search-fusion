@@ -50,9 +50,14 @@
 | 四个 AI 用同一个 prompt：search term，加上 `Search the web and answer in at most 400 words. Cite your sources. Give the full URL of each source.` | 方便比较；加最后一句是因为 Gemini 网页版不给 URL | 11-25 |
 | ChatGPT：用 API，model 是 `gpt-6.2-sol` | 已有 key，测试成功；单价和 Sonnet 5.5 一样 | 11-25 |
 | Copilot：用 Azure OpenAI（Azure for Students）的 `gpt-5-mini` 代替，GUI 标注为 "Copilot (Azure OpenAI gpt-5-mini)" | 教授建议，因为 CCNY 的 Copilot 不含 API；测试成功，能联网搜索 | 11-25 |
+| AI search 的 prompt 定下来，不再改。400 是参数 | 四个 AI 都遵守 | 11-25 |
 | Summary 用 Claude API 生成 | 有 API credits | 11-24 |
 | Claude API 用 Sonnet 5.5（`claude-sonnet-5-5`） | 我的要求 | 11-25 |
 | 每个 AI 的回答各有一份 summary，四个回答再合起来有一份 | 原文 step 18 没有说是哪一种，两种都做 | 11-25 |
+| Summary 的 prompt 按 table 设计重写，见 [ai_summary.py](../experiments/ai_summary.py)：一次调用返回每个回答的 summary、观点、合起来的 summary | 用真实回答测试通过 | 11-25 |
+| 每个回答的 summary 最多 60 词，合起来的最多 250 词，观点 8-12 条，都是参数 | 测试中都够用，没有超过 | 11-25 |
+| Prompt 里每个 AI 对每条观点都要表态，包括 `not_mentioned`；程序不存 `not_mentioned` | 不要求的话会漏掉 AI，有一次还漏了矛盾 | 11-25 |
+| 有矛盾的观点，合起来的 summary 只中立地写一句有分歧 | 让它跳过这些观点，两次里有一次没遵守，等于站队 | 11-25 |
 | 补了新回答，要重做 summary | 否则新回答不在 summary 里 | 11-25 |
 | Summary 调用失败时记录错误，修改程序后再调用一次 | 我的要求 | 11-25 |
 
@@ -104,7 +109,7 @@
    - 在原回答里找不到的原句标黄，不算支持，也不算矛盾。
    - 某个 AI 失败时，至少有 2 个回答就照做，"共识"改成"所有拿到的回答都支持"，并写明缺了谁。只有 1 个时只显示回答，不做 summary。
    - 不做第二次检查，由用户点开原句自己判断。
-   - 有分歧的地方，在 GUI 显示 summary 时标出，不改 summary 的文字。分歧列在 summary 下面，带各 AI 支持或反对的标记。
+   - 有分歧的地方，合起来的 summary 只中立地写一句有分歧，不站队。具体的分歧列在 summary 下面，带各 AI 支持或反对的标记。
    - 观点数量、summary 字数、model 都是参数。
    - 表格下注明：共识不等于正确；ChatGPT 和 Copilot 这里都是 OpenAI 的 model。
 4. AI 引用核对：
