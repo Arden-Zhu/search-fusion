@@ -111,6 +111,28 @@
 - Web search 要设 `allowed_callers: ["direct"]`。第一次没设，回答里的引用是空的，还更贵（约 $0.08）。
 - 7 个来源中，3 个也在四家 search engines 的 200 条结果里，另外 2 个其实也在，只是网址写法不同（`www.ncbi.nlm.nih.gov/pmc/articles/PMC...` 和 `pmc.ncbi.nlm.nih.gov/articles/PMC...` 是同一篇），剩下 2 个不在。
 
+**测试结果：用 Playwright 打开 AI 网页（不登录，只打开，没有发送）**
+
+- Gemini、ChatGPT：能打开，有输入框，没有出现 CAPTCHA。
+- Copilot：要登录才能用。
+
+**测试结果：Gemini 网页版（Playwright，不登录，同一个 term 和 prompt，发送一次）**
+
+- 没有被拦，7 秒得到 335 个词的回答。
+- 没有来源 URL，只写了机构和文章的名字，看不出它是否真的搜索了。
+- Prompt 加上 `Give the full URL of each source.` 后再发送一次：280 个词，3 个 URL。2 个打得开，也在四家 search engines 的 200 条结果里；1 个（cancer.org）返回 HTTP 406，无法核实。
+- 页面上会弹出解释术语的小窗，第二次被 script 误当成拦截。答案已从保存的网页里取全，script 已修。
+
+**测试结果：ChatGPT API（`gpt-6.2-sol` 加 web search，同一个 term 和 prompt）**
+
+- 可以用。16 秒得到 265 个词的回答，带 4 个来源，按公布价格估算约 $0.06。
+
+**测试结果：用最后的 prompt（加上 `Give the full URL of each source.`）重跑 Claude 和 ChatGPT**
+
+- 都正常。Claude：13 秒，343 个词，9 个来源，约 $0.05。ChatGPT：16 秒，283 个词，约 $0.03。
+- Claude 正文里列的 9 个 URL 和 API 返回的引用完全一致。
+- ChatGPT 正文列了 5 个 URL，API 只标了 3 个引用，另外 2 个它搜索时也打开或看到过。所以取来源时，两处都要取。
+
 ## GUI
 
 **原文要求**
@@ -196,5 +218,5 @@
 局限：
 
 - 打不开，或不在搜索结果里，都不能证明是编造的。
-- Gemini 免费 API 不能联网搜索，它写的 URL 来自记忆，GUI 上要注明。
+- Gemini 网页版（不登录）的 URL 是按 prompt 要求写的，看不出来自搜索还是记忆，GUI 上要注明。
 - 只查来源是否存在，不查网页是否支持该观点。

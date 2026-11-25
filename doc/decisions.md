@@ -43,8 +43,9 @@
 | 优先用 API，不可用时人工提问再导入 | 我的要求 | 11-24 |
 | 逐个试 API，顺序是 Claude、Gemini、ChatGPT、Copilot。Keys 放在 `.env`，不进 git | 我的要求 | 11-25 |
 | Claude：用 Max plan 每月 $100 的 API credits | 已链接到 Console organization | 11-24 |
-| Gemini：用免费额度 | 不用付费 | 11-24 |
-| ChatGPT：API 要付费，不付费就人工导入 | 没有免费额度 | 11-24 |
+| Gemini：用 Playwright 操作网页版，不登录 | 我的决定；API 没有余额 | 11-25 |
+| 四个 AI 用同一个 prompt：search term，加上 `Search the web and answer in at most 400 words. Cite your sources. Give the full URL of each source.` | 方便比较；加最后一句是因为 Gemini 网页版不给 URL | 11-25 |
+| ChatGPT：用 API，model 是 `gpt-6.2-sol` | 已有 key，测试成功；单价和 Sonnet 5.5 一样 | 11-25 |
 | Copilot：先试 GitHub Copilot SDK，不行就人工导入 | 能否使用要实测 | 11-24 |
 | Summary 用 Claude API 生成 | 有 API credits | 11-24 |
 | Claude API 用 Sonnet 5.5（`claude-sonnet-5-5`） | 我的要求 | 11-25 |
@@ -83,6 +84,8 @@
 | DOM 为主，用 OCR 校正（11-06），后改为只在 DOM 不行时用 OCR（11-24） | 完全不用 OCR |
 | Google 和其他 engines 都用 DOM | Google 和 Yahoo 用 Chrome 加复制 |
 | Yahoo 用 Playwright | Chrome 加复制 |
+| Gemini 用 API 的免费额度，后改为可以付费 | 用 Playwright 操作网页版 |
+| ChatGPT 不付费就人工导入 | 用 API |
 
 ## 待定
 

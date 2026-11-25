@@ -19,7 +19,10 @@ MAX_SEARCHES = 5
 OUT = Path("output/ai")
 
 TERM = "Childhood cancer early diagnosis methods"
-PROMPT = "{term}\n\nSearch the web and answer in at most 400 words. Cite your sources."
+PROMPT = (
+    "{term}\n\nSearch the web and answer in at most 400 words. Cite your sources. "
+    "Give the full URL of each source."
+)
 
 
 def ask(client, prompt):
@@ -87,7 +90,7 @@ def cost(responses):
 
 def to_markdown(r):
     lines = [
-        f"# Claude: {r['term']}", "",
+        f"# {r.get('ai', 'Claude')}: {r['term']}", "",
         f"Model `{r['model']}`, {r['seconds']} s, about ${r['usd']}, "
         f"{r['tokens']['searches']} web search(es): {'; '.join(r['queries'])}", "",
         r["answer"], "", "## Sources", "",
