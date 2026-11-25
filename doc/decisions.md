@@ -46,7 +46,7 @@
 | Gemini：用 Playwright 操作网页版，不登录 | 我的决定；API 没有余额 | 11-25 |
 | 四个 AI 用同一个 prompt：search term，加上 `Search the web and answer in at most 400 words. Cite your sources. Give the full URL of each source.` | 方便比较；加最后一句是因为 Gemini 网页版不给 URL | 11-25 |
 | ChatGPT：用 API，model 是 `gpt-6.2-sol` | 已有 key，测试成功；单价和 Sonnet 5.5 一样 | 11-25 |
-| Copilot：先试 GitHub Copilot SDK，不行就人工导入 | 能否使用要实测 | 11-24 |
+| Copilot：用 Azure OpenAI（Azure for Students）的 `gpt-5-mini` 代替，GUI 标注为 "Copilot (Azure OpenAI gpt-5-mini)" | 教授建议，因为 CCNY 的 Copilot 不含 API；测试成功，能联网搜索 | 11-25 |
 | Summary 用 Claude API 生成 | 有 API credits | 11-24 |
 | Claude API 用 Sonnet 5.5（`claude-sonnet-5-5`） | 我的要求 | 11-25 |
 
@@ -86,6 +86,7 @@
 | Yahoo 用 Playwright | Chrome 加复制 |
 | Gemini 用 API 的免费额度，后改为可以付费 | 用 Playwright 操作网页版 |
 | ChatGPT 不付费就人工导入 | 用 API |
+| Copilot 先试 GitHub Copilot SDK，不行就人工导入 | 用 Azure OpenAI 代替 |
 
 ## 待定
 

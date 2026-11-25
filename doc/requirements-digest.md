@@ -133,6 +133,12 @@
 - Claude 正文里列的 9 个 URL 和 API 返回的引用完全一致。
 - ChatGPT 正文列了 5 个 URL，API 只标了 3 个引用，另外 2 个它搜索时也打开或看到过。所以取来源时，两处都要取。
 
+**测试结果：Azure OpenAI（Azure for Students，`gpt-5-mini` 加 web search，最后的 prompt）**
+
+- 教授建议用它代替 Copilot API，因为 CCNY 的 Copilot 不含 API。它是 Azure 上的 GPT model，不是 Copilot 本身。
+- 可以用。19 秒得到 294 个词的回答，带 5 个来源，正文列的 URL 和引用完全一致。
+- 5 个来源中，3 个也在四家 search engines 的 200 条结果里，另外 2 个只有同一网站的其他页面。
+
 ## GUI
 
 **原文要求**
