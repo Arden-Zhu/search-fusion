@@ -105,6 +105,12 @@
 - Step 18 是把同一个 term 的四个回答汇总成一份 summary。
 - Step 19 只是建议，不是必须用 Copilot。
 
+**测试结果：Claude API（Sonnet 5.5 加 web search，term：Childhood cancer early diagnosis methods）**
+
+- 可以用。11 秒得到 379 个词的回答，带 7 个来源，按公布价格估算约 $0.05。
+- Web search 要设 `allowed_callers: ["direct"]`。第一次没设，回答里的引用是空的，还更贵（约 $0.08）。
+- 7 个来源中，3 个也在四家 search engines 的 200 条结果里，另外 2 个其实也在，只是网址写法不同（`www.ncbi.nlm.nih.gov/pmc/articles/PMC...` 和 `pmc.ncbi.nlm.nih.gov/articles/PMC...` 是同一篇），剩下 2 个不在。
+
 ## GUI
 
 **原文要求**
@@ -150,6 +156,19 @@
 2. **综合排名：** 用各 engine 的 rank 算出总排名，并显示每个 URL 被哪些 engines 找到。
 3. **AI 共识与分歧：** Summary 分成四个 AI 都同意的和互相矛盾的。
 4. **AI 引用核对：** 检查 AI 引用的 URL 是否打得开，是否也出现在 search engines 的结果里，找出可能编造的来源。
+
+### 相似历史搜索的测试结果
+
+用本地 model（`fastembed` 加 `bge-small-en-v1.5`）和原文的 5 个 terms 测试。每个 term 384 个数字，model 65 MB，计算一个 term 约 5 ms，下载后可以离线运行。
+
+| 新 term（每类 5 个） | 最高相似度 |
+|---|---|
+| 意思相同，换了说法 | 0.88-0.91，5 个都配对正确 |
+| 相近，但问的不同 | 0.78-0.91 |
+| 无关 | 0.49-0.57 |
+
+- 无关的 terms 很容易排除。
+- "意思相同"和"相近但不同"分不开，例如 USA 和 Canada 的 best hospitals 是 0.91。所以只能提示，不能自动替换。
 
 ### AI 共识与分歧的做法
 

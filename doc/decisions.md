@@ -33,6 +33,7 @@
 | 广告只放原始 table，并加标记 | 清洗后的 table 不要广告 | 11-24 |
 | 只在同一个 search term 内去重 | 同一个网页可能对多个 terms 都有用 | 11-24 |
 | 同一个 URL 在清洗后只存一条，记下哪些 engines 找到它和各自的 rank | 方便合并结果，也用于综合排名 | 11-24 |
+| 去重不为 PMC 文章的两种网址加规则 | 我的要求 | 11-25 |
 | 只循环 engines，不循环保存的 terms | 原文只要求循环 engines | 11-24 |
 
 ## AI search
@@ -46,6 +47,7 @@
 | ChatGPT：API 要付费，不付费就人工导入 | 没有免费额度 | 11-24 |
 | Copilot：先试 GitHub Copilot SDK，不行就人工导入 | 能否使用要实测 | 11-24 |
 | Summary 用 Claude API 生成 | 有 API credits | 11-24 |
+| Claude API 用 Sonnet 5.5（`claude-sonnet-5-5`） | 我的要求 | 11-25 |
 
 ## GUI
 
@@ -60,7 +62,7 @@
 
 教授会对额外的创意加分。决定日期 11-25，做法见 [digest](requirements-digest.md)。
 
-1. 相似历史搜索：历史搜索结果的增强。只提示，由用户选择，不自动替换。
+1. 相似历史搜索：历史搜索结果的增强。只提示，由用户选择，不自动替换。Embedding 用本地 model（`fastembed` 加 `bge-small-en-v1.5`），相似度 0.80 以上才提示，最多显示 3 个。理由：免费，不用 key，离线也能用；测试见 digest。门槛以后可能要调。
 2. 综合排名。
 3. AI 共识与分歧。
 4. AI 引用核对。

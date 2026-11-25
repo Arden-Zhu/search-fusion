@@ -21,6 +21,13 @@ dependencies = [
     # Screenshots of Google pages
     "pillow>=12.3.0",
     "numpy>=2.0",
+
+    # Local embeddings for similar past search terms. No API key.
+    "fastembed>=0.9.1",
+
+    # AI APIs. Keys are read from .env, which is git-ignored.
+    "anthropic>=2.14.0",
+    "python-dotenv>=1.2.4",
 ]
 
 # No importable package yet. Remove this once src/ exists.
