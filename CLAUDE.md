@@ -4,13 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-Requirements and design are settled. The application is being written in `src/search_fusion/` on the branch `feature/search-fusion`; `experiments/` holds the earlier test scripts it was built from. Done so far: the database and the Internet search (four engines, raw results, ads and duplicates removed). Not yet: AI search, summary, citation check, the Flask and Vue GUI.
+Requirements and design are settled. The application is being written in `src/search_fusion/` on the branch `feature/search-fusion`; `experiments/` holds the earlier test scripts it was built from. Done so far: the database, the Internet search (four engines, raw results, ads and duplicates removed), the AI search (four AIs) and the summary. Not yet: citation check, similar past searches, the Flask and Vue GUI.
 
 ```powershell
 uv pip install -e ".[dev]"                      # the package, and pytest
 python -m search_fusion.db create               # the database DE_WEB_SEARCH and its tables, once
 python -m pytest                                # offline tests; no requests to search engines
-python -m search_fusion.run "search term"       # one Internet search; --engines bing,duckduckgo for a subset
+python -m search_fusion.run "search term"       # Internet and AI search; --engines none or --ais none for one kind
+python -m search_fusion.summary 12              # make the summary of search 12 again
 ```
 
 - Parameters are in `config.toml`; keys and the database connection string in `.env` (see `.env.example`).

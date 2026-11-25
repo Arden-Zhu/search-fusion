@@ -27,3 +27,24 @@ data_dir = "data"           # screenshots and HTML, not in git
 
 [chrome]
 path = "C:/Program Files/Google/Chrome/Application/chrome.exe"
+
+[ai]
+assistants = ["claude", "chatgpt", "copilot", "gemini"]  # Gemini uses a Playwright window: after Chrome
+prompt = "{term}\n\nSearch the web and answer in at most {words} words. Cite your sources. Give the full URL of each source."
+answer_words = 400
+max_searches = 5            # web searches each API may make for one answer
+claude_model = "claude-sonnet-5-5"
+chatgpt_model = "gpt-6.2-sol"
+gemini_wait_seconds = 150   # the longest wait for the Gemini web page to finish its answer
+
+[summary]
+model = "claude-sonnet-5-5"
+min_answers = 2             # fewer answers: no summary, the answers are shown alone
+min_claims = 8
+max_claims = 12
+single_words = 60           # summary of each answer
+overall_words = 250         # summary of all answers together
+
+[prices]  # USD per million tokens, and per web search; Copilot runs on Azure credits
+claude = { input = 2.00, output = 10.00, cache_read = 0.10, cache_write = 2.50, search = 0.01 }
+chatgpt = { input = 2.00, cached = 0.10, output = 10.00, search = 0.01 }
