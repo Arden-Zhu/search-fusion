@@ -1,11 +1,15 @@
 # To install new packages after updating this file:
 # conda activate de-web-search
 # cd C:\develop\de-web-search
-# uv pip install -e .
+# uv pip install -e ".[dev]"
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
 
 [project]
-name = "de-web-search"
-version = "0.0.1"
+name = "search-fusion"
+version = "0.1.0"
 description = "DSE I2400 web search project: data ingestion engine and GUI"
 requires-python = ">=3.13"
 
@@ -22,7 +26,7 @@ dependencies = [
     "flask>=3.1.3",
     "pyodbc>=5.5.0",
 
-    # Screenshots of Google pages
+    # Screenshots of Google and Yahoo pages
     "pillow>=12.3.0",
     "numpy>=2.0",
 
@@ -36,9 +40,14 @@ dependencies = [
     "python-dotenv>=1.2.4",
 ]
 
-# No importable package yet. Remove this once src/ exists.
-[tool.setuptools]
-py-modules = []
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 99

@@ -19,11 +19,11 @@ CREATE TABLE source (
     kind         VARCHAR(10)  NOT NULL CHECK (kind IN ('engine', 'ai'))
 );
 
--- One search of one term in one mode. The same term can be searched many times.
+-- One search of one term: Internet, AI or both, as its search_source rows show.
+-- The same term can be searched many times.
 CREATE TABLE search (
     search_id   INT IDENTITY PRIMARY KEY,
     term_id     INT           NOT NULL REFERENCES search_term,
-    mode        VARCHAR(10)   NOT NULL CHECK (mode IN ('internet', 'ai')),
     status      VARCHAR(10)   NOT NULL DEFAULT 'running'
                 CHECK (status IN ('running', 'done', 'failed')),
     prompt      NVARCHAR(MAX) NULL,                     -- AI only: the prompt all four AIs got
@@ -32,7 +32,7 @@ CREATE TABLE search (
     started_at  DATETIME2(0)  NOT NULL DEFAULT SYSDATETIME(),
     finished_at DATETIME2(0)  NULL
 );
-CREATE INDEX ix_search_term ON search (term_id, mode, started_at);
+CREATE INDEX ix_search_term ON search (term_id, started_at);
 CREATE UNIQUE INDEX ux_one_running ON search (status) WHERE status = 'running';  -- one at a time
 
 -- What the user did: a new search, or a look at an old result. Rows are only added.

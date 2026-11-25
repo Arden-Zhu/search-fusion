@@ -21,7 +21,7 @@ GUI 用英文，Vue 3 加 Bootstrap 5。决定见 [decisions.md](decisions.md)�
 
 ### A. 开始搜索
 
-1. 在 Home 输入 term。输入框下面显示现在有几个 meaningful words。
+1. 在 Home 输入 term。输入框下面显示现在有几个 meaningful words。搜索时去掉引号和其他标点符号，结果页显示的是去掉后的 term。
 2. 停止输入 0.5 秒后，按钮下面列出相似的历史 terms：标出不同的词，写明日期、有 Internet 还是 AI 结果，不显示相似度。点一条看旧结果，不搜索。
 3. 两个选项 **Internet search** 和 **AI search** 默认都选上。点 **Search** 或按 Enter。结果页顶部的输入框也一样，两种都做。
 4. 程序检查：
@@ -29,7 +29,7 @@ GUI 用英文，Vue 3 加 Bootstrap 5。决定见 [decisions.md](decisions.md)�
    - 两个选项都没选：提示，不搜索。
    - 另一个搜索还在跑：提示，不搜索。
    - 同一个 term 已有结果：问 **View saved results** 还是 **Search again**。
-5. 包括 Internet search 时，开始前再确认一次：约 8 分钟（估计），Google 和 Yahoo 跑完前不要用 mouse、keyboard、clipboard。只做 AI search 时约 1-2 分钟（估计），不用确认。
+5. 包括 Internet search 时，开始前再确认一次：约 11 分钟（实测），其中前 8 分钟 Google 和 Yahoo 用 Chrome，跑完前不要用 mouse、keyboard、clipboard。只做 AI search 时约 1-2 分钟（估计），不用确认。
 6. Flask 启动一个 script，打开 Progress。写入：`search` 一行，`search_source` 每个 engine 和 AI 一行，`search_history` 一行（`new_search`）。
 
 ### B. 等待结果

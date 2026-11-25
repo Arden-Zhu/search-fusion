@@ -4,7 +4,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-Requirements are settled; only small test scripts exist so far (`experiments/`). No application code or test suite yet. When those are added, update this file with the real commands.
+Requirements and design are settled. The application is being written in `src/search_fusion/` on the branch `feature/search-fusion`; `experiments/` holds the earlier test scripts it was built from. Done so far: the database and the Internet search (four engines, raw results, ads and duplicates removed). Not yet: AI search, summary, citation check, the Flask and Vue GUI.
+
+```powershell
+uv pip install -e ".[dev]"                      # the package, and pytest
+python -m search_fusion.db create               # the database DE_WEB_SEARCH and its tables, once
+python -m pytest                                # offline tests; no requests to search engines
+python -m search_fusion.run "search term"       # one Internet search; --engines bing,duckduckgo for a subset
+```
+
+- Parameters are in `config.toml`; keys and the database connection string in `.env` (see `.env.example`).
+- A run with Google or Yahoo drives the user's own Chrome (screen, keyboard, clipboard) for several minutes. Ask the user before starting one, and warn them not to touch the computer. Bing and DuckDuckGo run in their own Playwright window and need no keyboard.
+- In PowerShell 5.1, double quotes inside a command-line argument get split; pass such terms from Git Bash.
 
 Read these first:
 
@@ -77,3 +88,4 @@ uv pip install -e .
 
 - `experiments/chrome_copy.py` drives the user's own Chrome (screen, keyboard, clipboard). Warn the user not to touch the computer before running it.
 - `output/` is git-ignored and may contain personal data (IP address, location). Never share or publish it.
+- `data/` (screenshots and HTML of each search) is git-ignored too, and Google's page footer in it shows the user's location. Never share or publish it.

@@ -10,6 +10,8 @@
 | Database 的名字是 `DE_WEB_SEARCH`，开始写代码时再建 | 我的要求。原文 step 1 写的是 `MY_CUSTOM_BOT` | 11-25 |
 | Table 设计定下来：16 张 tables，见 [database-design.md](database-design.md) | 已和两份文件逐条对照，并用真实数据测试 | 11-25 |
 | 记录用户的每次动作：新搜索，或查看旧结果。不记录用户，没有用户表 | 我的要求；本机一个人用 | 11-25 |
+| 搜索时去掉引号和其他标点符号，Internet search 和 AI search 都一样。词里的连字符和撇号、数字里的小数点和千分位、`& # % @` 保留，`U.S.` 变成 `US`。存进 database 的 term 就是去掉后的样子 | 我的要求。测试 term 带引号时，DuckDuckGo 一条结果都没有 | 11-25 |
+| 不算词数的 fillers 是一张表，放在 `config.toml`，可以改 | 原文只说 fillers 和 discourse markers，没有列出 | 11-25 |
 | Search term 至少 5 个词，GUI 里用户输入的也一样，不够就提示 | 原文要求 4-5 个词 | 11-24 |
 
 ## 搜索和提取
@@ -133,6 +135,21 @@
    - 小结表每个 AI 一行：AI、Sources 和四个标签的数量。
    - 明细表每个 URL 一行：Title（下面是 URL）、Cited by、Status、In search engines、Checked。Title 用 API 给的，没有就用搜索结果里的，都没有显示 (no title)。
    - API 没有标成引用、只写在回答文字里的 URL，在 Cited by 里标 (text only)，例如 `ChatGPT (text only)`。
+
+## 实现
+
+| 决定 | 理由 | 日期 |
+|---|---|---|
+| 代码在 `feature/search-fusion` 分支上写；`docs/requirements` 已合并到 `master` | 我的要求 | 11-25 |
+| Python package 叫 `search_fusion`，代码在 `src/`；用 `python -m search_fusion` 启动 | 和 GUI 的名字一致 | 11-25 |
+| 参数放在 `config.toml`（进 git）；keys 和 database 连接放在 `.env`（不进 git），`.env.example` 列出要填的项 | 参数不写死在代码里 | 11-25 |
+| Vue 和 Bootstrap 不用 build 工具，文件存进 repo；下载前先问 | Presentation 现场没网也能用 | 11-25 |
+| 截图和 HTML 存在 `data/search_<id>/`，不进 git，全部保留 | 每次 Internet search 约 20-25 MB | 11-25 |
+| 搜索中遇到 CAPTCHA：那个 engine 立刻记成失败，其他照跑；程序不破解，用户可以自己在 Chrome 里验证后再搜 | 简单，也不绕过拦截 | 11-25 |
+| Internet search 不提速：实测约 11 分钟，其中 Google 和 Yahoo 占用 Chrome 约 8 分钟 | 我的要求 | 11-25 |
+| Engine 说没有结果时记成失败，写明 "The engine found no results for this term"；和网页读不出结果分开 | 方便判断是 term 的问题还是程序的问题 | 11-25 |
+| 测试用 pytest：用保存的网页测解析、去重、字数和排名，自动测试不做真实搜索 | 不向 search engines 发请求 | 11-25 |
+| Presentation 前用新程序把原文 5 个 terms 各跑一次，两种都做；实验阶段的结果不导入 | 结果来自正式的代码 | 11-25 |
 
 ## 其他
 

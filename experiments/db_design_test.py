@@ -86,7 +86,7 @@ def load(cur):
     # Internet search: two runs of the same term, so that history has a choice of dates
     for _ in range(2):
         run = new_id(
-            cur, "INSERT INTO search (term_id, mode, status) VALUES (?, 'internet', 'done')",
+            cur, "INSERT INTO search (term_id, status) VALUES (?, 'done')",
             terms[TERM],
         )  # fmt: skip
         clean = {}
@@ -135,7 +135,7 @@ def load(cur):
 
     # A failed engine in another run: the error is kept, the run goes on
     run = new_id(
-        cur, "INSERT INTO search (term_id, mode, status) VALUES (?, 'internet', 'done')",
+        cur, "INSERT INTO search (term_id, status) VALUES (?, 'done')",
         terms[SAVED[2]],
     )  # fmt: skip
     cur.execute(
@@ -149,7 +149,7 @@ def load(cur):
 
     # AI search
     run = new_id(
-        cur, "INSERT INTO search (term_id, mode, status, prompt) VALUES (?, 'ai', 'done', ?)",
+        cur, "INSERT INTO search (term_id, status, prompt) VALUES (?, 'done', ?)",
         terms[TERM], json.loads(Path(AIS["claude"][1]).read_text(encoding="utf-8"))["prompt"],
     )  # fmt: skip
     answers, cited = {}, {}
@@ -228,14 +228,14 @@ def queries(cur):
     print()
 
     show(cur, "History of a term, newest first", """
-        SELECT r.search_id, r.mode, r.started_at, r.status,
+        SELECT r.search_id, (SELECT STRING_AGG(q.kind, ', ') FROM (SELECT DISTINCT x.kind FROM search_source s JOIN source x ON x.source_id = s.source_id WHERE s.search_id = r.search_id) q), r.started_at, r.status,
                (SELECT COUNT(*) FROM search_source s WHERE s.search_id = r.search_id AND s.status = 'done'),
                (SELECT COUNT(*) FROM search_source s WHERE s.search_id = r.search_id AND s.status = 'failed')
         FROM search r JOIN search_term t ON t.term_id = r.term_id
         WHERE t.term_text = ? ORDER BY r.search_id DESC""", key("  childhood CANCER early diagnosis  methods "))
 
     show(cur, "What the user did", """
-        SELECT h.history_id, h.action, h.search_id, t.term_text, s.mode, h.occurred_at
+        SELECT h.history_id, h.action, h.search_id, t.term_text, (SELECT STRING_AGG(q.kind, ', ') FROM (SELECT DISTINCT x.kind FROM search_source s JOIN source x ON x.source_id = s.source_id WHERE s.search_id = s.search_id) q), h.occurred_at
         FROM search_history h JOIN search s ON s.search_id = h.search_id
         JOIN search_term t ON t.term_id = s.term_id ORDER BY h.history_id""")
 
@@ -247,7 +247,10 @@ def queries(cur):
                        FROM search_term WHERE embedding_model = ?)
             SELECT TOP (5) CAST(d.similarity AS DECIMAL(4, 2)), d.term_text, h.last_day, h.modes
             FROM d CROSS APPLY (
-                SELECT CAST(MAX(r.started_at) AS DATE) AS last_day, STRING_AGG(r.mode, ', ') AS modes
+                SELECT CAST(MAX(r.started_at) AS DATE) AS last_day,
+                    (SELECT STRING_AGG(k.kind, ', ') FROM (SELECT DISTINCT x.kind FROM search r2
+                     JOIN search_source s ON s.search_id = r2.search_id JOIN source x ON x.source_id = s.source_id
+                     WHERE r2.term_id = d.term_id AND s.status = 'done') k) AS modes
                 FROM search r WHERE r.term_id = d.term_id AND EXISTS
                     (SELECT 1 FROM search_source s WHERE s.search_id = r.search_id AND s.status = 'done')) h
             WHERE d.similarity >= 0.80 AND h.last_day IS NOT NULL ORDER BY d.similarity DESC""",
@@ -255,7 +258,7 @@ def queries(cur):
 
     run = cur.execute(
         "SELECT MAX(search_id) FROM search r JOIN search_term t ON t.term_id = r.term_id "
-        "WHERE mode = 'internet' AND t.term_text = ?", TERM).fetchone()[0]  # fmt: skip
+        "WHERE r.prompt IS NULL AND t.term_text = ?", TERM).fetchone()[0]  # fmt: skip
     rows = show(cur, "Internet search, combined rank (RRF, 60)", """
         SELECT CAST(SUM(1.0 / (60 + s.engine_rank)) AS DECIMAL(7, 5)) AS score,
                STRING_AGG(CONCAT(x.display_name, ' #', s.engine_rank), ', ') WITHIN GROUP (ORDER BY x.source_id),
@@ -274,7 +277,7 @@ def queries(cur):
         JOIN search r ON r.search_id = s.search_id JOIN search_term t ON t.term_id = r.term_id
         WHERE s.status = 'failed'""")
 
-    ai = cur.execute("SELECT search_id FROM search WHERE mode = 'ai'").fetchone()[0]
+    ai = cur.execute("SELECT search_id FROM search WHERE prompt IS NOT NULL").fetchone()[0]
     show(cur, "AI answers", """
         SELECT x.display_name, a.method, a.model, LEN(a.answer_text), a.cost_usd FROM ai_answer a
         JOIN search_source s ON s.search_source_id = a.search_source_id JOIN source x ON x.source_id = s.source_id

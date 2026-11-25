@@ -4,7 +4,7 @@
 
 ## 要改
 
-- [ ] `search` 删掉 `mode`：一个 Search 按钮可以同时做 Internet search 和 AI search，一次搜索做了哪些，从 `search_source` 看出。`ix_search_term` 改成 `(term_id, started_at)`。
+（无）
 
 ## 先不讨论
 
@@ -39,3 +39,4 @@
 - [x] 从上往下读：`raw_result`、`clean_url`、`clean_url_source`；`ai_answer`、`cited_url`、`answer_citation`。
 - [x] 最后一列从上往下：`summary`、`answer_summary`、`claim`、`claim_position`。
 - [x] Database 的名字改成 `DE_WEB_SEARCH`（`schema.sql` 和 `database-design.md`），去掉"待审阅的草稿"。
+- [x] `search` 删掉 `mode`：一个 Search 按钮可以同时做 Internet search 和 AI search，一次搜索做了哪些，从 `search_source` 看出。`ix_search_term` 改成 `(term_id, started_at)`。（11-25）

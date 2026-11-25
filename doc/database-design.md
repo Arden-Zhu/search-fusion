@@ -10,7 +10,7 @@
 |---|---|
 | `search_term` | 一个 search term，带 embedding |
 | `source` | 一个 engine 或一个 AI（固定 8 行） |
-| `search` | 一个 term 的一次搜索，Internet 或 AI。可以搜很多次 |
+| `search` | 一个 term 的一次搜索，可以同时做 Internet 和 AI。可以搜很多次 |
 | `search_history` | 用户的一次动作：新搜索，或查看旧结果。只增加，不修改 |
 | `search_source` | 一次搜索里的一个 engine 或 AI：状态、进度、错误 |
 | `page_capture` | 打开过的一页：截图和 HTML 文件的路径 |

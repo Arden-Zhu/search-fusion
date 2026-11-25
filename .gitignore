@@ -20,6 +20,7 @@ env/
 # Pipeline artifacts (search-result screenshots, OCR text, run logs)
 screenshots/
 ocr_output/
+data/
 output/
 logs/
 *.log

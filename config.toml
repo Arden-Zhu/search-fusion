@@ -1,0 +1,29 @@
+# Parameters of Search Fusion. Keys and the database connection are in .env, which is not in git.
+
+[terms]
+min_meaningful_words = 5
+# Words that do not count: articles, prepositions, conjunctions, pronouns, helping verbs,
+# question words, discourse markers, and the operators AND, OR and NOT (in any case).
+fillers = """
+a an the
+about above across after against along among around as at before behind below beside between
+beyond by during except for from in inside into near of off on onto out outside over per since
+than through throughout till to toward towards under until up upon via vs versus with within without
+and or not nor but yet so if then because while whereas although though unless whether either neither
+i me my mine we us our ours you your yours he him his she her hers it its they them their theirs
+this that these those who whom whose which what where when why how
+is are was were be been being am do does did done have has had having
+can could will would shall should may might must
+please like um uh well just really actually basically literally okay ok hey also very quite
+"""
+
+[internet]
+engines = ["google", "yahoo", "bing", "duckduckgo"]  # in this order; Google and Yahoo use Chrome
+results_per_engine = 50     # raw results, ads included
+max_pages = 12
+idle_pages = 2              # stop after this many pages with nothing new
+page_pause_seconds = [10, 20]
+data_dir = "data"           # screenshots and HTML, not in git
+
+[chrome]
+path = "C:/Program Files/Google/Chrome/Application/chrome.exe"
