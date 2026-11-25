@@ -59,6 +59,18 @@
 | 必须能显示历史搜索结果，不重新搜索。Internet search 和 AI search 都包括 | 教授在课上说过（凭记忆），presentation 时没有时间等在线搜索 | 11-25 |
 | 在线搜索时，先不做"Bing 和 DuckDuckGo 的结果先显示" | Presentation 展示历史结果，不需要 | 11-25 |
 
+## Software framework
+
+| 决定 | 理由 | 日期 |
+|---|---|---|
+| 网页用 Vue，backend 用 Flask，搜索和 AI 用 Python | 语言少，代码少；检查 5 个词和相似历史搜索可以直接用 Python 代码 | 11-25 |
+| Flask 直接启动 Python script，一次只跑一个 | 只要启动一个程序；Chrome 和剪贴板只有一份 | 11-25 |
+| 网页和 script 只通过 database 交换数据，连接字符串和 keys 放在 `.env` | 以后要上 cloud 给多人用时，改动小 | 11-25 |
+| 现在只在本机用，不用 IIS | IIS 没有桌面，不能操作 Chrome | 11-25 |
+| Vue 3 加 Bootstrap 5 | Vue 负责交互，Bootstrap 负责外观 | 11-25 |
+| 用 `pyodbc` 直接写 SQL | 容易解释，`VECTOR` 类型也能用 | 11-25 |
+| GUI 用 Edge 打开 | Google 和 Yahoo 要占用 Chrome | 11-25 |
+
 ## 创意功能（基本要求完成后再做）
 
 教授会对额外的创意加分。决定日期 11-25，做法见 [digest](requirements-digest.md)。
