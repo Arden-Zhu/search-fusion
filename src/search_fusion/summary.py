@@ -11,7 +11,6 @@ import json
 import random
 import re
 import sys
-from typing import Literal
 
 import anthropic
 from pydantic import create_model
@@ -32,14 +31,21 @@ Return:
 1. single_summaries: for each answer, a summary of at most {single_words} words, using only what \
 that answer says, without judging whether it is right.
 2. claims: the {min_claims} to {max_claims} most important distinct claims. Each claim states one \
-fact, not several joined together. For each claim, give the position of every answer: support, \
-contradict or not_mentioned. support means the quote alone backs the whole claim. contradict \
-means the quote alone says the opposite, so that both cannot be true. An answer that says nothing \
-about a claim is not_mentioned, never contradict. For support and contradict, quote the sentence or \
-phrase from that answer word for word. For not_mentioned, leave the quote empty.
+fact. Never join two facts in one claim, for example with "and", "with" or "while". When an answer \
+limits a fact to an age range or a period, put that limit in the claim. For each claim, read every \
+answer from start to end and fill two fields for it:
+   - support_quote: a sentence or phrase of that answer, word for word, that alone backs the whole \
+claim. Leave it empty if there is none.
+   - contradict_quote: a sentence or phrase of that answer, word for word, that says the opposite \
+about the same group, so that both cannot be true. Leave it empty if there is none. A doubt, a \
+hedge or a remark that something was not checked is not the opposite. A statement limited to a \
+different age range or period than the claim cannot contradict it; a statement without such a \
+limit can.
+   An answer that says nothing about a claim has both fields empty.
 3. overall_summary: one summary of all the answers together, at most {overall_words} words, using \
-only your claims. If a claim has a contradict, say only that there is disagreement about it, \
-without taking a side. If no claim has one, do not mention disagreement.
+only your claims. If an answer has a contradict_quote but no support_quote for a claim, say only \
+that there is disagreement about that claim, without taking a side. Otherwise do not mention \
+disagreement.
 
 Write the summaries in plain English, as plain text about the topic. Add nothing of your own, and \
 do not refer to the answers, their letters or their sources."""
@@ -47,9 +53,7 @@ do not refer to the answers, their letters or their sources."""
 
 def result_format(letters):
     """The JSON Claude must return. Every answer is a field, so none can be left out or repeated."""
-    position = create_model(
-        "Position", stance=(Literal["support", "contradict", "not_mentioned"], ...), quote=(str, ...)
-    )
+    position = create_model("Position", support_quote=(str, ...), contradict_quote=(str, ...))
     positions = create_model("Positions", **{k: (position, ...) for k in letters})
     claim = create_model("Claim", claim=(str, ...), positions=(positions, ...))
     singles = create_model("SingleSummaries", **{k: (str, ...) for k in letters})
@@ -70,6 +74,21 @@ def plain(text):
 
 def quote_found(quote, text):
     return bool(quote) and plain(quote) in plain(text)
+
+
+def position(p, text):
+    """(stance, quote, quote_found) of one answer about one claim, or None if it says nothing.
+
+    A support quote that is in the answer wins: an answer that backs the claim anywhere is not
+    counted against it. Quotes that are not in the answer are kept, but the GUI does not count them."""
+    quotes = [(s, p[f"{s}_quote"].strip()) for s in ("support", "contradict")]
+    for stance, quote in quotes:
+        if quote_found(quote, text):
+            return stance, quote, True
+    for stance, quote in quotes:
+        if quote:
+            return stance, quote, False
+    return None
 
 
 def ask(term, texts):
@@ -137,12 +156,9 @@ def run(conn, search_id, log=print):
         for no, c in enumerate(result["claims"], 1):
             claim_id = insert(cur, "claim", summary_id=summary_id, claim_no=no, claim_text=c["claim"][:1000])
             for k, p in c["positions"].items():
-                if p["stance"] == "not_mentioned":
-                    continue  # no row means: not mentioned
-                cur.execute(
-                    "INSERT INTO claim_position VALUES (?, ?, ?, ?, ?)", claim_id, letters[k],
-                    p["stance"], p["quote"], quote_found(p["quote"], texts[k]),
-                )  # fmt: skip
+                found = position(p, texts[k])
+                if found:  # no row means: not mentioned
+                    cur.execute("INSERT INTO claim_position VALUES (?, ?, ?, ?, ?)", claim_id, letters[k], *found)
         cur.execute("UPDATE search SET error = NULL WHERE search_id = ? AND error LIKE 'Summary failed%'", search_id)
         conn.commit()
     except BaseException:

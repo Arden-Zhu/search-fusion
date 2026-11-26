@@ -60,7 +60,7 @@ def test_quotes_are_checked_in_the_answer():
 
 def test_result_format_needs_every_answer():
     model = summary.result_format(["A", "B", "C"])
-    position = {"stance": "support", "quote": "q"}
+    position = {"support_quote": "q", "contradict_quote": ""}
     good = {"single_summaries": {"A": "a", "B": "b", "C": "c"},
             "claims": [{"claim": "x", "positions": {"A": position, "B": position, "C": position}}],
             "overall_summary": "o"}  # fmt: skip
@@ -68,3 +68,13 @@ def test_result_format_needs_every_answer():
     good["claims"][0]["positions"].pop("C")
     with pytest.raises(ValidationError):
         model.model_validate(good)
+
+
+def test_support_anywhere_in_the_answer_wins():
+    answer = "In one report, group A was highest. Overall, group B has the highest rate."
+    both = {"support_quote": "group B has the highest rate", "contradict_quote": "group A was highest"}
+    assert summary.position(both, answer) == ("support", "group B has the highest rate", True)
+    made_up = {"support_quote": "group B is always highest", "contradict_quote": "group A was highest"}
+    assert summary.position(made_up, answer) == ("contradict", "group A was highest", True)
+    assert summary.position({"support_quote": "", "contradict_quote": " "}, answer) is None
+    assert summary.position({"support_quote": "not there", "contradict_quote": ""}, answer) == ("support", "not there", False)
