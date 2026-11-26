@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-The application is in `src/search_fusion/` on the branch `feature/search-fusion`; `experiments/` holds the earlier test scripts it was built from. Implemented: the database, the Internet search (four engines, raw results, ads and duplicates removed, combined rank), the AI search (four AIs), the summary with agreement and disagreement, the citation check, similar past searches, and the GUI (Flask JSON API in `web/`, Vue page in `web/static/`, no build step). Not yet tested: a full search with Chrome started from the GUI.
+The application is in `src/search_fusion/` on the branch `feature/search-fusion`; `experiments/` holds the earlier test scripts it was built from. Implemented: the database, the Internet search (four engines, raw results, ads and duplicates removed, combined rank), the AI search (four AIs), the summary with agreement and disagreement, the citation check, similar past searches, and the GUI (Flask JSON API in `web/`, Vue page in `web/static/`, no build step). A full search (all four engines and four AIs) takes about 10 minutes, about 7 of them in Chrome; it has been run from the GUI and from the command line.
 
 The embedding model for similar past searches is in `data/models` (git-ignored, no download needed); without it there are simply no suggestions.
 
@@ -31,8 +31,6 @@ Read these first:
 - `doc/decisions.md`: every decision with its reason and date, plus what is still pending. The only place to record a decision. Where it differs from the spec (for example SQL Server instead of MySQL/PostgreSQL, and no OCR), it wins.
 
 These are in Chinese with tech terms, code and URLs kept in English. Keep them short: only what the spec says plus what the user explicitly approves, no requirement ID codes.
-
-`doc/REQUIREMENTS.md` is on hold and out of date. Do not use or edit it.
 
 Pandoc is not installed. To read the spec, extract the text with Python (Python 3.13 from miniconda, a Windows build: pass Windows or relative paths, not `/c/...` Git Bash paths):
 

@@ -160,7 +160,7 @@
 |---|---|---|
 | 不抓网页正文，只保存和显示 title、URL、snippet | 教授回复：搜索结果显示成和 Google 相似，怎么做由我们决定。Google 的结果里没有正文 | 11-25 |
 | 用 conda 环境，文件为 `environment.yml` 和 `pyproject.toml` | 参照 `eisele_sers_ml` 项目 | 11-25 |
-| `REQUIREMENTS.md` 搁置，不再修改 | 太长 | 11-24 |
+| 删除 `REQUIREMENTS.md`（原来已搁置） | 太长，已由 digest 和 decisions 代替 | 11-25 |
 | Digest 不再放决定，只放原文要求、我们的理解、测试结果和打算做的 features | 避免两处重复 | 11-25 |
 
 ## 已改变的决定
