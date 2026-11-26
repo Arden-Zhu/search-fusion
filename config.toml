@@ -55,3 +55,7 @@ rrf_k = 60                  # combined rank: each engine gives 1 / (rrf_k + rank
 [web]
 port = 5000
 edge = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
+
+[citations]
+timeout_seconds = 10        # one try per URL; a refusal or a timeout is not retried
+parallel = 8                # URLs checked at the same time (different sites)

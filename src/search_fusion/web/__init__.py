@@ -35,4 +35,8 @@ def create_app():
     def index():
         return app.send_static_file("index.html")
 
+    @app.get("/favicon.ico")
+    def favicon():
+        return app.send_static_file("logo.svg")
+
     return app

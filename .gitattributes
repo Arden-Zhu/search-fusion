@@ -1,0 +1,2 @@
+# Vendored files stay byte for byte as downloaded (their hashes were checked)
+src/search_fusion/web/static/vendor/** -text

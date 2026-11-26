@@ -2,7 +2,7 @@
 
 from flask import Blueprint, abort, g, jsonify, request
 
-from .. import summary
+from .. import citations, summary
 from ..ai import Answer
 from ..aisearch import save_answer
 from ..config import CONFIG
@@ -112,7 +112,13 @@ def paste_answer(search_id):
         "finished_at = SYSDATETIME() WHERE search_source_id = ?", row[0],
     )  # fmt: skip
     summary.run(g.conn, search_id, log=lambda _: None)
+    citations.check(g.conn, search_id, log=lambda _: None)
     return jsonify(queries.ai(c, search_id))
+
+
+@api.get("/searches/<int:search_id>/citations")
+def citation_check(search_id):
+    return found(queries.citations(cur(), search_id))
 
 
 @api.post("/searches/<int:search_id>/summary")

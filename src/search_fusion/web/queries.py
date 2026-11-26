@@ -33,6 +33,21 @@ def rank_urls(found, k=RRF_K):
     return sorted(urls.values(), key=lambda u: (-u["score"], min(u["ranks"].values()), u["url"]))
 
 
+def citation_label(check_result, in_results, compared):
+    """in_results, not_in_results, opens (nothing to compare with), not_found, unverified, unchecked."""
+    if check_result is None:
+        return "unchecked"
+    if check_result != "opens":
+        return check_result
+    if not compared:
+        return "opens"
+    return "in_results" if in_results else "not_in_results"
+
+
+def host(key):
+    return key.split("/")[0] if key else ""
+
+
 def claim_class(positions, answers):
     """disagreement: a found quote contradicts it; agreement: every answer supports it with a found
     quote; otherwise partly mentioned. A quote that is not found counts for nothing."""
@@ -88,6 +103,16 @@ def _steps(cur, s):
         steps["summary"] = _step(ais, s, note)
         if s["error"] and s["error"].startswith("Summary failed"):
             steps["summary"] = {"status": "failed", "progress": s["error"]}
+        total, checked = cur.execute(
+            "SELECT COUNT(*), COUNT(checked_at) FROM cited_url WHERE search_id = ?", s["search_id"]).fetchone()
+        if any(x["status"] in ("waiting", "running") for x in ais):
+            steps["citations"] = {"status": "waiting", "progress": "Waiting"}
+        elif checked == total:
+            steps["citations"] = {"status": "done", "progress": f"{total} URLs checked"}
+        elif s["status"] == "running":
+            steps["citations"] = {"status": "running" if made or note else "waiting", "progress": f"{checked} of {total} URLs"}
+        else:
+            steps["citations"] = {"status": "failed", "progress": f"{checked} of {total} URLs checked"}
     return steps
 
 
@@ -158,6 +183,49 @@ def ai(cur, search_id):
         claims = sorted(by_id.values(), key=lambda c: (order[c["class"]], c["no"]))
     error = one(cur, "SELECT error FROM search WHERE search_id = ?", search_id)["error"]
     return {"answers": answers, "summary": summary, "claims": claims, "error": error}
+
+
+def citations(cur, search_id):
+    """Every URL the AIs gave, with its label, compared with the Internet results of this search,
+    or else of the term's latest search that has them."""
+    s = one(cur, "SELECT search_id, term_id FROM search WHERE search_id = ?", search_id)
+    if s is None:
+        return None
+    here = [d for d in dates(cur, s["term_id"], "engine") if d["search_id"] == search_id]
+    compared = (here or dates(cur, s["term_id"], "engine") or [None])[0]
+    clean = {}
+    if compared:
+        for r in rows(cur, """
+                SELECT c.url_key, c.title, x.display_name AS engine, u.engine_rank AS rank
+                FROM clean_url c JOIN clean_url_source u ON u.clean_id = c.clean_id JOIN source x ON x.source_id = u.source_id
+                WHERE c.search_id = ? ORDER BY x.source_id""", compared["search_id"]):  # fmt: skip
+            clean.setdefault(r["url_key"], {"title": r["title"], "ranks": {}})["ranks"][r["engine"]] = r["rank"]
+    hosts = {host(k) for k in clean}
+    cited_by = {}
+    for r in rows(cur, """
+            SELECT k.cited_id, x.display_name, k.is_api_citation FROM answer_citation k
+            JOIN ai_answer a ON a.answer_id = k.answer_id JOIN search_source s ON s.search_source_id = a.search_source_id
+            JOIN source x ON x.source_id = s.source_id WHERE s.search_id = ? ORDER BY x.source_id""", search_id):  # fmt: skip
+        cited_by.setdefault(r["cited_id"], []).append({"ai": r["display_name"], "api": bool(r["is_api_citation"])})
+    urls = []
+    for u in rows(cur, """
+            SELECT cited_id, url, url_key, title, final_url, final_key, http_status, check_result, check_error, checked_at
+            FROM cited_url WHERE search_id = ? ORDER BY cited_id""", search_id):  # fmt: skip
+        hit = clean.get(u["final_key"]) or clean.get(u["url_key"])
+        label = citation_label(u["check_result"], hit is not None, compared is not None)
+        urls.append({
+            "url": u["url"], "final_url": u["final_url"], "title": u["title"] or (hit or {}).get("title"),
+            "label": label, "note": u["check_error"], "http_status": u["http_status"], "checked_at": u["checked_at"],
+            "same_site": label == "not_in_results" and host(u["final_key"] or u["url_key"]) in hosts,
+            "ranks": (hit or {}).get("ranks", {}), "cited_by": cited_by.get(u["cited_id"], []),
+        })  # fmt: skip
+    per_ai = {}
+    for u in urls:
+        for c in u["cited_by"]:
+            counts = per_ai.setdefault(c["ai"], {"ai": c["ai"], "sources": 0})
+            counts["sources"] += 1
+            counts[u["label"]] = counts.get(u["label"], 0) + 1
+    return {"compared_with": compared, "urls": urls, "per_ai": list(per_ai.values())}
 
 
 def answer(cur, answer_id):

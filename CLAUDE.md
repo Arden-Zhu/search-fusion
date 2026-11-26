@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-Requirements and design are settled. The application is being written in `src/search_fusion/` on the branch `feature/search-fusion`; `experiments/` holds the earlier test scripts it was built from. Done so far: the database, the Internet search (four engines, raw results, ads and duplicates removed), the AI search (four AIs), the summary, and the GUI (Flask JSON API in `web/`, Vue page in `web/static/`, no build step). Not yet: citation check, similar past searches.
+Requirements and design are settled. The application is being written in `src/search_fusion/` on the branch `feature/search-fusion`; `experiments/` holds the earlier test scripts it was built from. Done so far: the database, the Internet search (four engines, raw results, ads and duplicates removed), the AI search (four AIs), the summary, and the GUI (Flask JSON API in `web/`, Vue page in `web/static/`, no build step). Also done: the citation check. Not yet: similar past searches.
 
 ```powershell
 uv pip install -e ".[dev]"                      # the package, and pytest
@@ -12,6 +12,7 @@ python -m search_fusion.db create               # the database DE_WEB_SEARCH and
 python -m pytest                                # offline tests; no requests to search engines
 python -m search_fusion.run "search term"       # Internet and AI search; --engines none or --ais none for one kind
 python -m search_fusion.summary 12              # make the summary of search 12 again
+python -m search_fusion.citations 12            # check the URLs of search 12 that are not checked yet
 python -m search_fusion                         # the GUI at http://127.0.0.1:5000/, opened in Edge; --no-browser to skip that
 ```
 

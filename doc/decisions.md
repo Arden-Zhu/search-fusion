@@ -147,6 +147,8 @@
 | 截图和 HTML 存在 `data/search_<id>/`，不进 git，全部保留 | 每次 Internet search 约 20-25 MB | 11-25 |
 | 搜索中遇到 CAPTCHA：那个 engine 立刻记成失败，其他照跑；程序不破解，用户可以自己在 Chrome 里验证后再搜 | 简单，也不绕过拦截 | 11-25 |
 | Internet search 不提速：实测约 11 分钟，其中 Google 和 Yahoo 占用 Chrome 约 8 分钟 | 我的要求 | 11-25 |
+| 引用核对的请求如实标明程序（User-Agent `SearchFusion/0.1 (citation check for a class project)`），不伪装成浏览器；超时 10 秒、同时查 8 个，都是参数 | 不绕过网站的限制；被拒绝的记为 Couldn't verify | 11-25 |
+| 引用核对和这次搜索的 Internet 结果比较；这次没做，就和同一个 term 最近一次的比较；都没有就只显示能否打开（标签 Opens） | 标签在显示时算，以后做了 Internet search 也会用上 | 11-25 |
 | Engine 说没有结果时记成失败，写明 "The engine found no results for this term"；和网页读不出结果分开 | 方便判断是 term 的问题还是程序的问题 | 11-25 |
 | 测试用 pytest：用保存的网页测解析、去重、字数和排名，自动测试不做真实搜索 | 不向 search engines 发请求 | 11-25 |
 | Presentation 前用新程序把原文 5 个 terms 各跑一次，两种都做；实验阶段的结果不导入 | 结果来自正式的代码 | 11-25 |

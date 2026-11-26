@@ -7,7 +7,8 @@ python -m search_fusion.run "search term" --engines bing --ais claude,chatgpt
 python -m search_fusion.run --search-id 12                    a search that the GUI created
 
 Order: Google and Yahoo use Chrome first. Claude, ChatGPT and Copilot call their APIs at the same
-time. When Chrome is free, Bing, DuckDuckGo and Gemini open Playwright windows. Then the summary.
+time. When Chrome is free, Bing, DuckDuckGo and Gemini open Playwright windows. Then the summary,
+and the citation check of the URLs the AIs gave.
 Only one search can run at a time: the database refuses a second one.
 """
 
@@ -19,7 +20,7 @@ from datetime import datetime
 
 import pyodbc
 
-from . import aisearch, internet, summary
+from . import aisearch, citations, internet, summary
 from .ai import prompt as ai_prompt
 from .config import CONFIG
 from .db import connect, insert
@@ -112,6 +113,10 @@ def run_search(conn, search_id, log=print):
         if ais:
             log("AI answers are in")
             summary.run(conn, search_id, log)
+            try:
+                citations.check(conn, search_id, log)
+            except Exception as e:  # the answers and the summary stay
+                log(f"citation check stopped: {type(e).__name__}: {e}")
         finish(cur, search_id, error)
     report(cur, search_id, log)
     return search_id
