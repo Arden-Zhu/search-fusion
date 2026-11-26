@@ -8,7 +8,7 @@ from ..aisearch import save_answer
 from ..config import CONFIG
 from ..db import connect, insert
 from ..run import SearchRefused, create_search
-from ..terms import clean_term, meaningful_words
+from ..terms import meaningful_words, search_form
 from . import jobs, queries
 
 api = Blueprint("api", __name__, url_prefix="/api")
@@ -43,7 +43,7 @@ def check():
 @api.get("/similar")
 def similar_terms():
     """Past terms like the one being typed, with their latest Internet and AI results."""
-    text = clean_term(request.args.get("term", ""))
+    text = search_form(request.args.get("term", ""))
     if len(meaningful_words(text)) < 2:
         return jsonify([])
     c = cur()

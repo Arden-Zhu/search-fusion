@@ -9,6 +9,7 @@ import os
 import threading
 
 from .config import CONFIG, ROOT
+from .terms import search_form
 
 S = CONFIG["similar"]
 _model, _lock = None, threading.Lock()
@@ -34,9 +35,10 @@ def embed(text):
 
 
 def save_embedding(cur, term_id, text):
+    """The embedding of the searched form, so that punctuation makes no difference."""
     cur.execute(
         "UPDATE search_term SET embedding = CAST(CAST(? AS NVARCHAR(MAX)) AS VECTOR(384)), embedding_model = ? "
-        "WHERE term_id = ?", embed(text), S["model"], term_id,
+        "WHERE term_id = ?", embed(search_form(text)), S["model"], term_id,
     )  # fmt: skip
 
 

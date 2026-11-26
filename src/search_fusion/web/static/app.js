@@ -323,13 +323,14 @@ const Progress = {
 const Internet = {
   components: { Bar, Tabs, DateLine, StillRunning },
   setup() {
-    const s = ref(null), d = ref(null), engine = ref('All');
+    const s = ref(null), d = ref(null), engine = ref('All'), all = ref(false);
     async function load() {
       s.value = await api.get(`/searches/${route.id}`);
       if (moveToLatest(s.value, 'internet')) return;
       d.value = s.value.sources.some(x => x.kind === 'engine') ? await api.get(`/searches/${route.id}/internet`) : null;
       engine.value = 'All';
     }
+    watch(engine, () => { all.value = false; });
     watch(() => route.id, () => route.name === 'internet' && load());
     onMounted(load);
     const chips = computed(() => d.value ? [{ name: 'All', urls: d.value.urls.length }, ...d.value.engines.filter(e => e.status === 'done')] : []);
@@ -338,10 +339,12 @@ const Internet = {
       if (engine.value === 'All') return d.value.urls.map((u, i) => ({ ...u, n: i + 1 }));
       return d.value.urls.filter(u => u.ranks[engine.value]).map(u => ({ ...u, n: u.ranks[engine.value] })).sort((a, b) => a.n - b.n);
     });
+    /* the first 50 (a parameter) at first; "Show all" shows the rest */
+    const visible = computed(() => all.value || !d.value ? shown.value : shown.value.slice(0, d.value.first));
     const failed = computed(() => d.value ? d.value.engines.filter(e => e.status === 'failed') : []);
     const working = computed(() => d.value ? d.value.engines.filter(e => e.status === 'done').length : 0);
     const startNow = () => begin(s.value.term, { internet: true, ai: false }, false);
-    return { s, d, engine, chips, shown, failed, working, startNow, COLOR, plural };
+    return { s, d, engine, all, chips, shown, visible, failed, working, startNow, COLOR, plural };
   },
   template: `
     <Bar :term="s && s.term"/>
@@ -358,7 +361,7 @@ const Internet = {
           <div class="chips">
             <button v-for="c in chips" :key="c.name" :class="{on: engine === c.name}" @click="engine = c.name">{{ c.name }} {{ c.urls }}</button>
           </div>
-          <div class="res" v-for="u in shown" :key="u.url">
+          <div class="res" v-for="u in visible" :key="u.url">
             <span class="n">{{ u.n }}</span>
             <div>
               <h3><a :href="u.url" target="_blank" rel="noopener">{{ u.title || u.url }}</a></h3>
@@ -366,6 +369,10 @@ const Internet = {
               <p v-if="u.snippet">{{ u.snippet }}</p>
               <span v-for="(rank, name) in u.ranks" :key="name" class="tag"><span class="dot" :style="{background: COLOR[name]}"></span>{{ name }} #{{ rank }}</span>
             </div>
+          </div>
+          <div v-if="visible.length < shown.length" class="more">
+            <span class="muted s">Showing {{ visible.length }} of {{ shown.length }} URLs</span>
+            <button class="btn btn-primary" @click="all = true">Show all {{ shown.length }} URLs</button>
           </div>
         </template>
         <div v-else class="mt-4">
@@ -500,9 +507,11 @@ const Ai = {
             </div>
             <div v-if="!cites.compared_with" class="alert alert-info py-2 s mt-2">No Internet search for this term yet, so only whether each page opens is shown.
               <button class="btn btn-outline-primary btn-sm ms-2" @click="startInternet">Start the Internet search</button></div>
-            <p class="s mt-2"><a @click="showAll = !showAll">{{ showAll ? 'Hide' : 'Show every URL' }}</a>
-              <span class="muted"> <template v-if="cites.compared_with">Compared with the Internet search of {{ when(cites.compared_with.started_at) }}.</template>
-              Gemini's URLs were written on request: they may come from a search or from memory.</span></p>
+            <div class="urls-line">
+              <button class="btn btn-sm btn-primary" @click="showAll = !showAll">{{ showAll ? 'Hide the URLs' : 'Show every URL' }}</button>
+              <span class="muted s"><template v-if="cites.compared_with">Compared with the Internet search of {{ when(cites.compared_with.started_at) }}.</template>
+              Gemini's URLs were written on request: they may come from a search or from memory.</span>
+            </div>
             <div class="table-responsive" v-if="showAll">
               <table class="table">
                 <thead><tr><th>Title</th><th>Cited by</th><th>Status</th><th>In search engines</th><th>Checked</th></tr></thead>

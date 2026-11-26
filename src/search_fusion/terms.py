@@ -1,4 +1,8 @@
-"""Search terms: how they are saved and searched, and how many meaningful words they have."""
+"""Search terms: the form that is saved and shown, the form that is searched, and the word count.
+
+A term is saved as the user typed it, with straight quotes and no extra spaces. The engines and AIs
+get it without quotes and other punctuation, and two terms are the same when those forms match.
+"""
 
 import re
 import unicodedata
@@ -9,8 +13,13 @@ FILLERS = frozenset(CONFIG["terms"]["fillers"].split())
 MIN_WORDS = CONFIG["terms"]["min_meaningful_words"]
 WORD = re.compile(r"[A-Za-z0-9]+(?:['-][A-Za-z0-9]+)*")
 ABBREVIATION = re.compile(r"\b(?:[A-Za-z]\.){2,}")  # U.S. becomes US
-APOSTROPHES = str.maketrans({"’": "'", "‘": "'"})
+STRAIGHT = str.maketrans({"“": '"', "”": '"', "‘": "'", "’": "'"})
 SYMBOLS = "&#%@"  # Unicode files them under punctuation, but they carry meaning
+
+
+def clean_term(text):
+    """The form that is saved and shown: as typed, with straight quotes and no extra spaces."""
+    return " ".join(text.translate(STRAIGHT).split())
 
 
 def _kept(text, i):
@@ -25,13 +34,12 @@ def _kept(text, i):
     return False
 
 
-def clean_term(text):
-    """The form that is saved and searched by every engine and AI.
+def search_form(text):
+    """The form every engine and AI gets, and the one compared to find the same term.
 
-    Quotes and other punctuation marks become spaces, except inside words and numbers. Extra
-    spaces are removed.
+    Quotes and other punctuation marks become spaces, except inside words and numbers.
     """
-    text = ABBREVIATION.sub(lambda m: m[0].replace(".", ""), text.translate(APOSTROPHES))
+    text = ABBREVIATION.sub(lambda m: m[0].replace(".", ""), clean_term(text))
     chars = [
         " " if unicodedata.category(ch).startswith("P") and not _kept(text, i) else ch
         for i, ch in enumerate(text)
@@ -39,9 +47,18 @@ def clean_term(text):
     return " ".join("".join(chars).split())
 
 
+def find_term(cur, text):
+    """The saved term that is the same as this text when punctuation is ignored: (term_id, text) or None."""
+    wanted = search_form(text).lower()
+    for term_id, saved in cur.execute("SELECT term_id, term_text FROM search_term").fetchall():
+        if search_form(saved).lower() == wanted:
+            return term_id, saved
+    return None
+
+
 def meaningful_words(text):
     """Words that count. Fillers and AND/OR/NOT do not."""
-    return [w for w in WORD.findall(clean_term(text)) if w.lower() not in FILLERS]
+    return [w for w in WORD.findall(search_form(text)) if w.lower() not in FILLERS]
 
 
 def term_problem(text):

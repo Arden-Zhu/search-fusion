@@ -24,7 +24,7 @@ from . import aisearch, citations, internet, similar, summary
 from .ai import prompt as ai_prompt
 from .config import CONFIG
 from .db import connect, insert
-from .terms import clean_term, meaningful_words, term_problem
+from .terms import clean_term, find_term, meaningful_words, search_form, term_problem
 
 ENGINES = CONFIG["internet"]["engines"]
 AIS = CONFIG["ai"]["assistants"]
@@ -44,7 +44,7 @@ def create_search(conn, term, engines, ais):
     conn.autocommit = False
     try:
         cur = conn.cursor()
-        row = cur.execute("SELECT term_id FROM search_term WHERE term_text = ?", term).fetchone()
+        row = find_term(cur, term)  # the same term when punctuation is ignored: its first form is kept
         term_id = row[0] if row else insert(
             cur, "search_term", term_text=term, meaningful_words=len(meaningful_words(term))
         )
@@ -53,7 +53,8 @@ def create_search(conn, term, engines, ais):
                 similar.save_embedding(cur, term_id, term)
             except Exception:  # no model files: no suggestions for this term, the search still runs
                 pass
-        search_id = insert(cur, "search", term_id=term_id, prompt=ai_prompt(term) if ais else None)
+        prompt = ai_prompt(search_form(term)) if ais else None
+        search_id = insert(cur, "search", term_id=term_id, prompt=prompt)
         for name in [*engines, *ais]:
             source_id = cur.execute("SELECT source_id FROM source WHERE name = ?", name).fetchone()[0]
             insert(cur, "search_source", search_id=search_id, source_id=source_id)
@@ -80,6 +81,7 @@ def run_search(conn, search_id, log=print):
         "SELECT t.term_text, s.prompt FROM search s JOIN search_term t ON t.term_id = s.term_id "
         "WHERE s.search_id = ?", search_id,
     ).fetchone()  # fmt: skip
+    term = search_form(term)  # the engines get it without quotes and other punctuation
     sources = dict(cur.execute(
         "SELECT x.name, s.search_source_id FROM search_source s JOIN source x ON x.source_id = s.source_id "
         "WHERE s.search_id = ?", search_id,

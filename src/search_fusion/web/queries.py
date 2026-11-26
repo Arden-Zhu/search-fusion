@@ -1,7 +1,7 @@
 """What the GUI shows, read from the database. Ranks and classes are worked out here, not stored."""
 
 from ..config import CONFIG
-from ..terms import clean_term, meaningful_words, term_problem
+from ..terms import clean_term, find_term, meaningful_words, term_problem
 
 RRF_K = CONFIG["ranking"]["rrf_k"]
 
@@ -65,11 +65,12 @@ def claim_class(positions, answers):
 def check_term(cur, text):
     """What the Home page shows while typing, and whether this term was searched before."""
     term = clean_term(text)
-    saved = one(cur, """
-        SELECT TOP 1 s.search_id, s.started_at FROM search_term t JOIN search s ON s.term_id = t.term_id
-        WHERE t.term_text = ? AND EXISTS (SELECT 1 FROM search_source x WHERE x.search_id = s.search_id
-              AND x.status = 'done') ORDER BY s.started_at DESC""", term)  # fmt: skip
-    return {"term": term, "words": len(meaningful_words(term)), "problem": term_problem(term), "saved": saved}
+    found = find_term(cur, term)  # the same term when punctuation is ignored
+    saved = found and one(cur, """
+        SELECT TOP 1 s.search_id, s.started_at FROM search s WHERE s.term_id = ? AND EXISTS (
+            SELECT 1 FROM search_source x WHERE x.search_id = s.search_id AND x.status = 'done')
+        ORDER BY s.started_at DESC""", found[0])  # fmt: skip
+    return {"term": term, "words": len(meaningful_words(term)), "problem": term_problem(term), "saved": saved or None}
 
 
 def search(cur, search_id):
@@ -150,7 +151,7 @@ def internet(cur, search_id):
         FROM search_source s JOIN source x ON x.source_id = s.source_id
         WHERE s.search_id = ? AND x.kind = 'engine' ORDER BY x.source_id""", search_id)  # fmt: skip
     return {"urls": urls, "raw": raw["raw"], "ads": raw["ads"], "duplicates": raw["raw"] - raw["ads"] - len(urls),
-            "engines": engines}  # fmt: skip
+            "engines": engines, "first": CONFIG["web"]["first_urls"]}  # fmt: skip
 
 
 def ai(cur, search_id):

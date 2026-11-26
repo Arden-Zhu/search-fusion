@@ -10,7 +10,7 @@
 | Database 的名字是 `DE_WEB_SEARCH`，开始写代码时再建 | 我的要求。原文 step 1 写的是 `MY_CUSTOM_BOT` | 11-25 |
 | Table 设计定下来：16 张 tables，见 [database-design.md](database-design.md) | 已和两份文件逐条对照，并用真实数据测试 | 11-25 |
 | 记录用户的每次动作：新搜索，或查看旧结果。不记录用户，没有用户表 | 我的要求；本机一个人用 | 11-25 |
-| 搜索时去掉引号和其他标点符号，Internet search 和 AI search 都一样。词里的连字符和撇号、数字里的小数点和千分位、`& # % @` 保留，`U.S.` 变成 `US`。存进 database 的 term 就是去掉后的样子 | 我的要求。测试 term 带引号时，DuckDuckGo 一条结果都没有 | 11-25 |
+| Term 保存和显示时是用户输入的样子，只去掉多余空格，弯引号改成直引号。交给 engines 和 AI 时去掉引号和其他标点：词里的连字符和撇号、数字里的小数点和千分位、`& # % @` 保留，`U.S.` 变成 `US`。判断同一个 term、已搜过和相似搜索时都忽略标点 | 我的要求。带引号时 DuckDuckGo 一条结果都没有；显示时要保留原文的写法 | 11-25 |
 | 不算词数的 fillers 是一张表，放在 `config.toml`，可以改 | 原文只说 fillers 和 discourse markers，没有列出 | 11-25 |
 | Search term 至少 5 个词，GUI 里用户输入的也一样，不够就提示 | 原文要求 4-5 个词 | 11-24 |
 
@@ -76,7 +76,7 @@
 | GUI 的页面和操作见 [gui-design.md](gui-design.md)，版面演示见 [gui-layout.html](gui-layout.html) | 已审阅 | 11-25 |
 | Search 按钮旁边保留两个勾选框：Internet search、AI search，默认都选 | 原文要求 "two options" | 11-25 |
 | 结果页的 Search again 只重做当前 tab 的那一种 | 例如只重做 AI search，1-2 分钟 | 11-25 |
-| 所有 URL 在一个长列表里，不分页 | 一眼看出超过 50 个 | 11-25 |
+| Internet 结果先显示前 50 个（参数），多于 50 个时用 Show all 显示全部；不分页 | 我的要求；一眼看出至少 50 个 | 11-25 |
 | 完整回答用单独的页面，按普通文字显示，不解析 Markdown | 链接就是 "file links"；更安全，也方便标出原句 | 11-25 |
 | 顺序：Google、Yahoo 先用 Chrome 跑，同时 Claude、ChatGPT、Copilot 调用 API；之后 Bing、DuckDuckGo、Gemini 用 Playwright 跑 | Playwright 的窗口可能抢走 Chrome 的焦点，让复制拿错窗口 | 11-25 |
 | History 加 Activity，显示 `search_history` | Presentation 可以展示 transaction table | 11-25 |
@@ -173,6 +173,8 @@
 | Gemini 用 API 的免费额度，后改为可以付费 | 用 Playwright 操作网页版 |
 | ChatGPT 不付费就人工导入 | 用 API |
 | Copilot 先试 GitHub Copilot SDK，不行就人工导入 | 用 Azure OpenAI 代替 |
+| 存进 database 的 term 是去掉标点后的样子 | 保存用户输入的样子，只在搜索时去掉标点 |
+| 所有 URL 在一个长列表里 | 先显示 50 个，Show all 显示全部 |
 
 ## 待定
 
