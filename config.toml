@@ -59,3 +59,9 @@ edge = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
 [citations]
 timeout_seconds = 10        # one try per URL; a refusal or a timeout is not retried
 parallel = 8                # URLs checked at the same time (different sites)
+
+[similar]
+model = "BAAI/bge-small-en-v1.5"   # local embedding model, no API key
+model_dir = "data/models"           # not in git; copied from the earlier test, so no download is needed
+threshold = 0.80                    # suggest only terms at least this similar
+max_shown = 5

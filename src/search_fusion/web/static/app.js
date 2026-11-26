@@ -201,14 +201,23 @@ const Home = {
   components: { Logo, SearchIcon },
   setup() {
     const text = ref(''), internet = ref(true), ai = ref(true);
-    const words = ref(null), recent = ref([]), running = ref(null);
-    let timer;
+    const words = ref(null), recent = ref([]), running = ref(null), similar = ref([]);
+    let timer, pause, asked = 0;
     watch(text, t => {
       clearTimeout(timer);
+      clearTimeout(pause);
+      const n = ++asked;  /* a slow answer to an older text must not replace a newer one */
       store.message = '';
-      if (!t.trim()) { words.value = null; return; }
-      timer = setTimeout(async () => { words.value = (await api.get('/check?term=' + encodeURIComponent(t))).words; }, 300);
+      if (!t.trim()) { words.value = null; similar.value = []; return; }
+      timer = setTimeout(async () => { const r = await api.get('/check?term=' + encodeURIComponent(t)); if (n === asked) words.value = r.words; }, 300);
+      pause = setTimeout(async () => { const r = await api.get('/similar?term=' + encodeURIComponent(t)); if (n === asked) similar.value = r; }, 500);
     });
+    /* the words of a past term that the typed text does not have are marked */
+    function marked(term) {
+      const mine = new Set((text.value.toLowerCase().match(/[a-z0-9'-]+/g) || []));
+      return term.split(' ').map(w => ({ w, diff: !mine.has(w.toLowerCase().replace(/[^a-z0-9'-]/g, '')) }));
+    }
+    const latest = r => [r.engine, r.ai].filter(Boolean).map(x => x.started_at).sort().pop();
     const submit = () => begin(text.value, { internet: internet.value, ai: ai.value });
     onMounted(async () => {
       store.message = '';
@@ -216,7 +225,7 @@ const Home = {
       recent.value = (await api.get('/history')).slice(0, 5);
     });
     const open = r => r.engine ? openSaved('internet', r.engine.search_id) : openSaved('ai', r.ai.search_id);
-    return { text, internet, ai, words, recent, running, submit, open, store, openSaved, day };
+    return { text, internet, ai, words, recent, running, similar, marked, latest, submit, open, store, openSaved, day };
   },
   template: `
     <div class="home">
@@ -235,6 +244,14 @@ const Home = {
           <label class="opt"><input type="checkbox" v-model="internet"> Internet search</label>
           <label class="opt"><input type="checkbox" v-model="ai"> AI search</label>
           <button class="btn btn-primary px-4" @click="submit">Search</button>
+        </div>
+        <div class="similar text-start" v-if="similar.length">
+          <div class="head">Similar past searches. Click one to see its saved results, without a new search.</div>
+          <div class="one" v-for="r in similar" :key="r.term_id">
+            <a @click="open(r)"><template v-for="(x, i) in marked(r.term)" :key="i"><mark v-if="x.diff">{{ x.w }}</mark><template v-else>{{ x.w }}</template>{{ ' ' }}</template></a>
+            <span class="muted s">{{ day(latest(r)) }}</span>
+            <span><a v-if="r.engine" class="tag" @click="openSaved('internet', r.engine.search_id)">Internet</a><a v-if="r.ai" class="tag" @click="openSaved('ai', r.ai.search_id)">AI</a></span>
+          </div>
         </div>
         <div class="text-start" style="margin-top:44px" v-if="recent.length">
           <b>Recent searches</b>

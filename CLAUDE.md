@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-Requirements and design are settled. The application is being written in `src/search_fusion/` on the branch `feature/search-fusion`; `experiments/` holds the earlier test scripts it was built from. Done so far: the database, the Internet search (four engines, raw results, ads and duplicates removed), the AI search (four AIs), the summary, and the GUI (Flask JSON API in `web/`, Vue page in `web/static/`, no build step). Also done: the citation check. Not yet: similar past searches.
+The application is in `src/search_fusion/` on the branch `feature/search-fusion`; `experiments/` holds the earlier test scripts it was built from. Implemented: the database, the Internet search (four engines, raw results, ads and duplicates removed, combined rank), the AI search (four AIs), the summary with agreement and disagreement, the citation check, similar past searches, and the GUI (Flask JSON API in `web/`, Vue page in `web/static/`, no build step). Not yet tested: a full search with Chrome started from the GUI.
+
+The embedding model for similar past searches is in `data/models` (git-ignored, no download needed); without it there are simply no suggestions.
 
 ```powershell
 uv pip install -e ".[dev]"                      # the package, and pytest

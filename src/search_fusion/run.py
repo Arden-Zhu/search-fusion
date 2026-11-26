@@ -20,7 +20,7 @@ from datetime import datetime
 
 import pyodbc
 
-from . import aisearch, citations, internet, summary
+from . import aisearch, citations, internet, similar, summary
 from .ai import prompt as ai_prompt
 from .config import CONFIG
 from .db import connect, insert
@@ -48,6 +48,11 @@ def create_search(conn, term, engines, ais):
         term_id = row[0] if row else insert(
             cur, "search_term", term_text=term, meaningful_words=len(meaningful_words(term))
         )
+        if row is None:
+            try:
+                similar.save_embedding(cur, term_id, term)
+            except Exception:  # no model files: no suggestions for this term, the search still runs
+                pass
         search_id = insert(cur, "search", term_id=term_id, prompt=ai_prompt(term) if ais else None)
         for name in [*engines, *ais]:
             source_id = cur.execute("SELECT source_id FROM source WHERE name = ?", name).fetchone()[0]

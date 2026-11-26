@@ -2,12 +2,13 @@
 
 from flask import Blueprint, abort, g, jsonify, request
 
-from .. import citations, summary
+from .. import citations, similar, summary
 from ..ai import Answer
 from ..aisearch import save_answer
 from ..config import CONFIG
 from ..db import connect, insert
 from ..run import SearchRefused, create_search
+from ..terms import clean_term, meaningful_words
 from . import jobs, queries
 
 api = Blueprint("api", __name__, url_prefix="/api")
@@ -37,6 +38,23 @@ def found(value):
 @api.get("/check")
 def check():
     return jsonify(queries.check_term(cur(), request.args.get("term", "")))
+
+
+@api.get("/similar")
+def similar_terms():
+    """Past terms like the one being typed, with their latest Internet and AI results."""
+    text = clean_term(request.args.get("term", ""))
+    if len(meaningful_words(text)) < 2:
+        return jsonify([])
+    c = cur()
+    try:
+        found = similar.find(c, text)
+    except Exception:  # no model files: no suggestions
+        return jsonify([])
+    for f in found:
+        latest = {kind: (queries.dates(c, f["term_id"], kind) or [None])[0] for kind in ("engine", "ai")}
+        f["engine"], f["ai"] = latest["engine"], latest["ai"]
+    return jsonify(found)
 
 
 @api.post("/searches")

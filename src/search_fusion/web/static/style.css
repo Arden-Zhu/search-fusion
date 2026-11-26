@@ -24,6 +24,11 @@ a { color:var(--link); text-decoration:none; cursor:pointer; } a:hover { text-de
 .options { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; align-items:center; }
 .opt { display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line); border-radius:20px; padding:7px 14px; cursor:pointer; user-select:none; margin:0; }
 .opt input { accent-color:var(--accent); width:16px; height:16px; margin:0; }
+.similar { border:1px solid var(--line); border-radius:14px; box-shadow:0 4px 14px rgba(31,41,51,.1); padding:8px 0; margin-top:20px; }
+.similar .head { padding:4px 18px 8px; font-size:13px; color:var(--muted); }
+.similar .one { display:flex; gap:12px; padding:8px 18px; align-items:baseline; }
+.similar .one > a { flex:1; color:var(--ink); } .similar .one:hover { background:var(--soft); }
+.similar mark { background:#ffe9a8; border-radius:3px; padding:0 2px; }
 .item { display:flex; gap:12px; padding:9px 0; border-top:1px solid var(--line); align-items:baseline; text-align:left; }
 .item > :first-child { flex:1; }
 .tag { display:inline-block; font-size:13px; border:1px solid var(--line); border-radius:12px; padding:0 9px; margin:0 5px 3px 0; background:#fff; white-space:nowrap; color:var(--ink); }
