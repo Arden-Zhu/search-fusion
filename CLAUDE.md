@@ -18,6 +18,8 @@ python -m search_fusion.citations 12            # check the URLs of search 12 th
 python -m search_fusion                         # the GUI at http://127.0.0.1:5000/, opened in Edge; --no-browser to skip that
 ```
 
+The presentation is in `presentation/`: `oral_script.md` (one `## Slide N` block per slide, which becomes the speaker notes), `data_flow.svg`, and `build_deck.js`, which writes `search_fusion.pptx`. Rebuild with `python presentation/make_images.py` (the GUI must be running; it only opens saved results) and then `node presentation/build_deck.js`; `presentation/render.ps1` exports the slides to PNG through PowerPoint for checking. pptxgenjs is read from the eisele_sers_ml project's `node_modules`, so nothing is installed here.
+
 - Parameters are in `config.toml`; keys and the database connection string in `.env` (see `.env.example`).
 - A run with Google or Yahoo drives the user's own Chrome (screen, keyboard, clipboard) for several minutes. Ask the user before starting one, and warn them not to touch the computer. Bing and DuckDuckGo run in their own Playwright window and need no keyboard.
 - In PowerShell 5.1, double quotes inside a command-line argument get split; pass such terms from Git Bash.
