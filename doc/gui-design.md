@@ -22,7 +22,7 @@ GUI 用英文，Vue 3 加 Bootstrap 5。决定见 [decisions.md](decisions.md)�
 ### A. 开始搜索
 
 1. 在 Home 输入 term。输入框下面显示现在有几个 meaningful words。搜索时去掉引号和其他标点符号，但保存和显示的是用户输入的样子；判断同一个 term 时忽略标点。
-2. 停止输入 0.5 秒后，按钮下面列出相似的历史 terms：标出不同的词，写明日期、有 Internet 还是 AI 结果，不显示相似度。点一条看旧结果，不搜索。
+2. 有 2 个 meaningful words 以后，停止输入 0.5 秒，按钮下面列出相似的历史 terms：词少时门槛低一些，词多了只剩更相似的。标出不同的词，写明日期、有 Internet 还是 AI 结果，不显示相似度。点一条看旧结果，不搜索。
 3. 两个选项 **Internet search** 和 **AI search** 默认都选上。点 **Search** 或按 Enter。结果页顶部的输入框也一样，两种都做。
 4. 程序检查：
    - 不足 5 个 meaningful words：提示现在有几个，不搜索。
@@ -48,7 +48,7 @@ GUI 用英文，Vue 3 加 Bootstrap 5。决定见 [decisions.md](decisions.md)�
 1. 第一行：多少个 URL，来自几个 engines，原始结果多少条，去掉多少广告和重复。
 2. 每条像 Google：title、URL、snippet，再加每个 engine 的名次。点 title 在新 tab 打开原网页。
 3. 默认是综合排名。点 Google、Bing 等，只看这个 engine，按它自己的名次。
-4. 先显示前 50 个 URL（参数），多于 50 个时，下面有 **Show all** 显示全部。不分页。
+4. 先显示前 50 个 URL（参数），多于 50 个时，下面有 **Show all** 显示全部。不分页。最下面有 **Back to top**。
 5. **Searched** 选日期，看同一个 term 更早的结果。**Search again** 只重做 Internet search，旧结果保留。
 
 ### D. 看 AI results
@@ -61,7 +61,7 @@ GUI 用英文，Vue 3 加 Bootstrap 5。决定见 [decisions.md](decisions.md)�
 4. **Agreement and disagreement：** 所有观点的表格，分歧在最前面。点 ✓ 或 ✗ 弹出原句，再点 **Show in the full answer** 跳到完整回答里的那一句，并标黄。
 5. **Citation check：** 每个 AI 一行的小结表，下面解释四个标签。点蓝色的 **Show every URL** 按钮看每个 URL 的明细：Title（下面是 URL）、Cited by、Status、In search engines、Checked。Title 用 API 给的，没有就用搜索结果里的，都没有显示 (no title)。没做过 Internet search 时，只显示能否打开，并提示先做一次。
 
-**Search again** 只重做 AI search，约 1-2 分钟。
+最下面有 **Back to top**。**Search again** 只重做 AI search，约 1-2 分钟。
 
 **Full answer：** 四个 tabs，一个 AI 一个。显示 model、方式（API、网页、人工）、日期和全文，URL 可以点。全文按普通文字显示，不解析 Markdown。
 

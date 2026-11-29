@@ -65,4 +65,5 @@ parallel = 8                # URLs checked at the same time (different sites)
 model = "BAAI/bge-small-en-v1.5"   # local embedding model, no API key
 model_dir = "data/models"           # not in git; copied from the earlier test, so no download is needed
 threshold = 0.80                    # suggest only terms at least this similar
+threshold_short = 0.70              # the same while fewer than min_meaningful_words are typed
 max_shown = 5

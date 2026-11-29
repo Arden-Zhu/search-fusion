@@ -195,6 +195,12 @@ const StillRunning = {
   template: `<div v-if="search && search.status === 'running'" class="alert alert-warning s">This search is still running. <a :href="'#/progress/' + search.search_id">View progress</a></div>`,
 };
 
+/* The last line of a result page. Not href="#": that would change the page. */
+const BackToTop = {
+  setup() { return { up: () => window.scrollTo({ top: 0, behavior: 'smooth' }) }; },
+  template: `<div class="to-top s"><a role="button" @click="up">Back to top</a></div>`,
+};
+
 /* ---------- pages ---------- */
 
 const Home = {
@@ -321,7 +327,7 @@ const Progress = {
 };
 
 const Internet = {
-  components: { Bar, Tabs, DateLine, StillRunning },
+  components: { Bar, Tabs, DateLine, StillRunning, BackToTop },
   setup() {
     const s = ref(null), d = ref(null), engine = ref('All'), all = ref(false);
     async function load() {
@@ -374,6 +380,7 @@ const Internet = {
             <span class="muted s">Showing {{ visible.length }} of {{ shown.length }} URLs</span>
             <button class="btn btn-primary" @click="all = true">Show all {{ shown.length }} URLs</button>
           </div>
+          <BackToTop/>
         </template>
         <div v-else class="mt-4">
           <p>No Internet search for this term yet.</p>
@@ -384,7 +391,7 @@ const Internet = {
 };
 
 const Ai = {
-  components: { Bar, Tabs, DateLine, StillRunning },
+  components: { Bar, Tabs, DateLine, StillRunning, BackToTop },
   setup() {
     const s = ref(null), d = ref(null), pop = ref(null), working = ref(''), cites = ref(null), showAll = ref(false);
     async function load() {
@@ -525,6 +532,7 @@ const Ai = {
               </table>
             </div>
           </template>
+          <BackToTop/>
         </template>
         <div v-else class="mt-4">
           <p>No AI search for this term yet.</p>

@@ -24,3 +24,11 @@ def test_same_meaning_is_suggested_and_unrelated_is_not():
 
 def test_embedding_has_384_numbers():
     assert len(json.loads(similar.embed("Childhood cancer immunotherapy success rate"))) == 384
+
+
+def test_two_words_are_enough_for_a_suggestion():
+    assert similar.threshold("Childhood cancer") == similar.S["threshold_short"]
+    assert similar.threshold("Childhood cancer incidence rate by race") == similar.S["threshold"]
+    short = similar.S["threshold_short"]
+    assert score("cancer children", "Childhood cancer early diagnosis methods") >= short
+    assert score("machine learning", "Childhood cancer early diagnosis methods") < short

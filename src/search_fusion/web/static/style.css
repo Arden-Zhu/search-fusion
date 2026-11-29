@@ -85,6 +85,7 @@ h2.sec { font-size:19px; margin:28px 0 10px; }
 .st.unchecked { background:var(--soft); color:var(--muted); }
 .legend p { margin:5px 0; }
 .urls-line { display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; margin:14px 0 18px; }
+.to-top { text-align:center; margin:24px 0 0; }
 .more { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:16px; margin:18px 0 8px; }
 
 /* full answer */

@@ -9,7 +9,7 @@ import os
 import threading
 
 from .config import CONFIG, ROOT
-from .terms import search_form
+from .terms import MIN_WORDS, meaningful_words, search_form
 
 S = CONFIG["similar"]
 _model, _lock = None, threading.Lock()
@@ -50,8 +50,14 @@ def fill_missing(cur):
         save_embedding(cur, term_id, text)
 
 
+def threshold(text):
+    """A text shorter than a full term is less specific and scores lower against the saved terms, so it gets
+    a lower threshold. Suggestions can then appear from the second meaningful word."""
+    return S["threshold"] if len(meaningful_words(text)) >= MIN_WORDS else S["threshold_short"]
+
+
 def find(cur, text):
-    """Past terms with a successful result that are at least S['threshold'] similar, most similar first."""
+    """Past terms with a successful result that are similar enough (see threshold), most similar first."""
     fill_missing(cur)
     cur.execute(f"""
         DECLARE @v VECTOR(384) = CAST(CAST(? AS NVARCHAR(MAX)) AS VECTOR(384));
@@ -60,5 +66,5 @@ def find(cur, text):
         WHERE t.embedding_model = ? AND 1 - VECTOR_DISTANCE('cosine', t.embedding, @v) >= ?
           AND EXISTS (SELECT 1 FROM search s JOIN search_source x ON x.search_id = s.search_id
                       WHERE s.term_id = t.term_id AND x.status = 'done')
-        ORDER BY similarity DESC""", embed(text), S["model"], S["threshold"])  # fmt: skip
+        ORDER BY similarity DESC""", embed(text), S["model"], threshold(text))  # fmt: skip
     return [{"term_id": r[0], "term": r[1], "similarity": round(float(r[2]), 3)} for r in cur.fetchall()]
