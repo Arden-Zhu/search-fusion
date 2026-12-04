@@ -62,13 +62,13 @@ For Bing and DuckDuckGo, my app opens the page in a browser window that Playwrig
 
 Here are four extra features. 
 
-First, similar past searches. When I type a term, saved terms with a similar meaning appear, and the different words are marked. I can open the saved results without a new search.
+First, similar past searches. When I type a term, saved terms with a similar meaning appear and I can open the saved results without a new search.
 
-Second, combined ranking. The 106 URLs are in one list. The order comes from the ranks in all 4 engines, and each URL shows its rank in every engine.
+Second, combined ranking. All URLs are in one list, ranked by Reciprocal Rank Fusion, and each URL shows its rank in every engine.
 
-Third, agreement and disagreement. Each claim has a check or a cross for every LLM. I can click it to see the quote.
+Third, agreement and disagreement. A claim is one fact from the answers, for example which group has the highest cancer rate. Each claim has a check or a cross for every LLM. I can click it to see the quote.
 
-Fourth, the citation check, for the URLs that the LLMs cited.
+Last, the citation check. It checks the URLs cited in the LLM answers.
 
 ## Slide 6: Demo
 
@@ -82,16 +82,16 @@ Now the AI tab. At the top is the summary, with links to the 4 full answers. Bel
 
 At the bottom of the AI tab is the citation check for each LLM.
 
-Last, the History page shows the saved searches, and every new search and view.
-
 ## Slide 7: Limitations
 
 My app also has limits. First, Google and Yahoo need my own Chrome on the screen. For about 7 minutes, I cannot use the computer, and the app cannot run on a server.
 
 Second, the comparison is made by an LLM, so it can miss a disagreement or get one wrong. The app checks that each quote is really in the answer, but not that the judgement is right.
 
-Third, a verified URL only means that the page opens. It does not mean that the page supports the answer. And some websites block the check.
+Third, URL verification only checks that the page opens. It does not mean that the page supports the answer. 
 
-Fourth, if a search engine or the Gemini page changes its layout, I need to update the extraction.
+Fourth, if a search engine changes its layout, I need to update the extraction.
 
-## Slide 8: Backup, software architecture
+## Slide 8: Backup
+
+## Slide 9: Software architecture

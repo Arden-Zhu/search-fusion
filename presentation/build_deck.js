@@ -197,9 +197,9 @@ function fit(s, name, x, y, w, h, o) {
   const s = newSlide("Extra features", 5);
   const cells = [
     [C.blue, "Similar past searches", "Saved terms with a similar meaning appear while I type. Click one to see its results, without a new search.", "gui_similar.png"],
-    [C.green, "Combined ranking", "One list from the 4 engines, ordered by their ranks together. Each URL shows its rank in every engine.", "gui_ranking.png"],
-    [C.purple, "Agreement and disagreement", "Each claim has a check or a cross for every LLM. Click one to see the quote from the answer.", "gui_disagreement.png"],
-    [C.brown, "Citation check", "Does each URL that the LLMs cited open? Did the search engines find it too?", "gui_citations.png"],
+    [C.green, "Combined ranking", "All URLs in one list, ranked by Reciprocal Rank Fusion. Each URL shows its rank in every engine.", "gui_ranking.png"],
+    [C.purple, "Agreement and disagreement", "A claim is one fact from the answers. Each LLM gets a check or a cross for it. Click one to see the quote.", "gui_disagreement.png"],
+    [C.brown, "Citation check", "Checks the URLs cited in the LLM answers: does each one open, and did the search engines find it too?", "gui_citations.png"],
   ];
   cells.forEach(([color, title, caption, image], i) => {
     const x = 0.5 + (i % 2) * 6.33, y = 1.2 + Math.floor(i / 2) * 2.92, w = 6.0, h = 2.75;
@@ -221,7 +221,6 @@ function fit(s, name, x, y, w, h, o) {
     ["Internet results", "106 URLs in one list, then only Google"],
     ["AI results", "the summary, the disagreement, the quote in the full answer"],
     ["Citation check", "the URLs that each LLM cited"],
-    ["History", "the saved searches, and every new search and view"],
   ];
   steps.forEach(([lead, body], i) => {
     const y = 1.95 + i * 0.95;
@@ -238,8 +237,8 @@ function fit(s, name, x, y, w, h, o) {
   const items = [
     ["Google and Yahoo need my own Chrome on the screen", "For about 7 minutes I cannot use the computer, and the app cannot run on a server or search several terms at once."],
     ["The comparison is made by an LLM", "It can miss a disagreement or get one wrong. The app checks that each quote is in the answer, not that the judgement is right."],
-    ["Verified means only that the page opens", "It does not mean the page supports the answer. Some websites block the check: 4 of 16 here."],
-    ["Page layouts change", "If a search engine or the Gemini page changes its HTML, the extraction must be updated."],
+    ["URL verification only checks that the page opens", "It does not mean the page supports the answer."],
+    ["Page layouts change", "If a search engine changes its HTML, the extraction must be updated."],
   ];
   items.forEach(([lead, body], i) => {
     const y = 1.35 + i * 1.35;
@@ -251,9 +250,18 @@ function fit(s, name, x, y, w, h, o) {
   });
 })();
 
-// ================================================================ 8. Backup: software architecture
+// ================================================================ 8. Backup (a divider: the slides after it are not presented)
 (() => {
-  const s = newSlide("Backup: software architecture", 8);
+  const s = newSlide(null, 8);
+  txt(s, "Backup", { x: 1.0, y: 2.6, w: 11, h: 1.1, fontFace: BOLD, fontSize: 54, color: C.head, valign: "middle" });
+  stripes(s, 1.05, 3.8, 2.0, 0.08);
+  txt(s, "Software architecture", { x: 1.05, y: 4.1, w: 11, h: 0.5, fontSize: 20, color: C.sub, valign: "middle" });
+  txt(s, String(page), { x: 12.33, y: 7.08, w: 0.5, h: 0.25, fontSize: 9, color: C.mute, align: "right" });
+})();
+
+// ================================================================ 9. Software architecture
+(() => {
+  const s = newSlide("Software architecture", 9);
   function block(x, y, w, h, color, title, lines) {
     rect(s, x, y, w, h, color[1], color[0], { lineW: 1, radius: 0.06 });
     txt(s, [{ text: title, options: { fontFace: BOLD, fontSize: 16, color: color[0], breakLine: true } },
