@@ -3,8 +3,9 @@
 - logo.png: the GUI logo (src/search_fusion/web/static/logo.svg).
 - er_diagram.png: doc/er-diagram.svg without its title line (the slide has its own title).
 - data_flow.png: presentation/data_flow.svg, for checking only; the slide draws the flow with shapes.
-- gui_*.png: four parts of the running GUI for search 9. Start it first: python -m search_fusion --no-browser
-  Only saved results are opened. Nothing is typed into a field that starts a search, and nothing is submitted.
+- gui_*.png: parts of the running GUI for search 9. Start it first: python -m search_fusion --no-browser
+  Only saved results are opened. Terms are typed into the search box, but Enter is never pressed and the
+  Search button is never clicked, so no search starts.
 
 Run from the project root: python presentation/make_images.py
 """
@@ -20,6 +21,7 @@ OUT = ROOT / "presentation" / "images"
 APP = "http://127.0.0.1:5000/"
 SEARCH = 9
 SIMILAR_TYPED = "Childhood cancer incidence rate by race and ethnicity"
+SEARCH_PAGE_TYPED = "children cancer"  # two meaningful words: enough for similar past searches
 
 
 def svg_file(page, svg_text, out, scale_note=""):
@@ -99,6 +101,37 @@ def main():
         gui.wait_for_timeout(300)
         gui.screenshot(path=str(OUT / "gui_citations.png"), clip=_clip_two(gui, heading, table))
         print("wrote images/gui_citations.png")
+
+        # the search page: two words typed, both kinds of search checked, the similar and recent searches
+        gui.goto(APP + "#/home")
+        gui.locator("input[aria-label='Search term']").fill(SEARCH_PAGE_TYPED)  # Enter is never pressed
+        for label in ("Internet search", "AI search"):
+            gui.locator("label.opt", has_text=label).locator("input").check()
+        gui.locator(".similar .one").first.wait_for(timeout=60000)
+        gui.wait_for_timeout(500)
+        recent = ".mid > div.text-start:not(.similar)"
+        gui.screenshot(path=str(OUT / "gui_search.png"), clip=union_clip(gui, ["h1", "form.box", ".options", ".similar", recent]))
+        print("wrote images/gui_search.png")
+
+        # the top of each results page, with the header and the tabs
+        gui.goto(APP + f"#/internet/{SEARCH}")
+        gui.locator(".res").nth(3).wait_for()
+        gui.wait_for_timeout(300)
+        gui.screenshot(path=str(OUT / "gui_internet_output.png"), clip=union_clip(gui, ["header.bar", ".res >> nth=2"], pad=10))
+        print("wrote images/gui_internet_output.png")
+
+        gui.goto(APP + f"#/ai/{SEARCH}")
+        gui.locator(".card2.diff").wait_for()
+        gui.wait_for_timeout(300)
+        # the top of the page down to the summary (the disagreement below it is on the next slide), then the
+        # summary of each AI further down
+        gui.screenshot(path=str(OUT / "gui_ai_output.png"), clip=union_clip(gui, ["header.bar", ".full + .card2"], pad=10))
+        print("wrote images/gui_ai_output.png")
+        each = gui.locator("h2.sec", has_text="Summary of each AI")
+        each.evaluate("e => e.scrollIntoView({block: 'start'})")
+        gui.wait_for_timeout(300)
+        gui.screenshot(path=str(OUT / "gui_ai_each.png"), clip=_clip_two(gui, each, gui.locator(".grid").first))
+        print("wrote images/gui_ai_each.png")
         b.close()
 
 

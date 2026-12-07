@@ -79,6 +79,7 @@
 | GUI 的页面和操作见 [gui-design.md](gui-design.md)，版面演示见 [gui-layout.html](gui-layout.html) | 已审阅 | 11-25 |
 | Search 按钮旁边保留两个勾选框：Internet search、AI search，默认都选 | 原文要求 "two options" | 11-25 |
 | Internet 和 AI 结果页最下面有 Back to top | 我的要求 | 11-26 |
+| AI 结果页先显示每个 LLM 完整回答的链接，再显示 summary | 老师邮件：AI output 先显示每个 model 结果的 file handles，再接 summary | 12-04 |
 | 结果页的 Search again 只重做当前 tab 的那一种 | 例如只重做 AI search，1-2 分钟 | 11-25 |
 | Internet 结果先显示前 50 个（参数），多于 50 个时用 Show all 显示全部；不分页 | 我的要求；一眼看出至少 50 个 | 11-25 |
 | 完整回答用单独的页面，按普通文字显示，不解析 Markdown | 链接就是 "file links"；更安全，也方便标出原句 | 11-25 |
@@ -167,6 +168,9 @@
 | 用 conda 环境，文件为 `environment.yml` 和 `pyproject.toml` | 参照 `eisele_sers_ml` 项目 | 11-25 |
 | 删除 `REQUIREMENTS.md`（原来已搁置） | 太长，已由 digest 和 decisions 代替 | 11-25 |
 | Digest 不再放决定，只放原文要求、我们的理解、测试结果和打算做的 features | 避免两处重复 | 11-25 |
+| Presentation 按老师邮件的 slide 清单：overall plan、flowchart、ER model、search GUI 和 Internet、AI search 的结果截图；保留 Enhanced extraction 和 Extra features；live demo 放到 backup | 老师评分只看 slides、report 和代码，看不到 GUI | 12-04 |
+| Search GUI 只用一张 slide，不为 AI search 重复 | 两种搜索是同一个页面，两个选项都勾上时一次就同时搜索 | 12-06 |
+| Agreement/disagreement 和 citation check 放进第二张 AI search output slide；Extra features、Enhanced extraction、Software architecture、Demo 依次放进 backup | 每个 feature 放在它所在的输出页，不重复；Enhanced extraction 同学们大概也做了；省时间 | 12-06 |
 
 ## 已改变的决定
 
@@ -182,6 +186,7 @@
 | 所有 URL 在一个长列表里 | 先显示 50 个，Show all 显示全部 |
 | 模型直接给每个回答选一个立场（支持、反对、没提到） | 模型给支持和反对的原句，程序判定立场 |
 | 相似历史搜索的门槛都是 0.80 | 不到 5 个词时 0.70，输入 2 个词就开始提示 |
+| Presentation 保留 Enhanced extraction 和 Extra features slides（12-04） | 移到 backup，两个 AI features 放进 AI search output 的第二页 |
 
 ## 待定
 

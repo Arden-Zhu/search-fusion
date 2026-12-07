@@ -42,3 +42,38 @@ Changes to make in `build_deck.js` and the pptx. Apply them only when Hao says s
 ## Slide 6: Demo
 
 - [x] Remove step 5 "History", as in the oral script. Four steps are left. (11-29)
+
+## The professor's slide list (email, 12-04)
+
+He grades from the slides, the report and the code only; he will not see the GUI. His list: overall plan with
+feature highlights; software flowchart (1-2 slides); ER model; Internet search GUI with the search term; its
+output; the same two for AI search, where the AI output shows the file handles of each model's result
+followed by the summary. The deck of 11-29 is in `archive/search_fusion_2026-11-29.pptx`.
+
+- [x] New slide 2 "Overall plan and feature highlights": the plan (term, Internet search, AI search, database
+  and GUI) and the five highlights. (12-04)
+- [x] New slide 3 "Software flowchart" in the style of his sample: terminator, Yes / No diamonds (5 meaningful
+  words, open saved results, 50 results or no new ones, at least 2 answers), process boxes, the GUI as a
+  document. (12-04)
+- [x] "Data flow" kept as the second flowchart slide (4); "Tables" renamed "ER model" (5). (12-04)
+- [x] New slides 6 to 9: Internet search GUI, Internet search output, AI search GUI (with the prompt sent to
+  each LLM), AI search output. Screenshots of search 9 from `make_images.py`, with numbered notes. (12-04)
+- [x] GUI: "Full answer of each LLM" links above the summary, as he asks for the file handles first. (12-04)
+- [x] "Enhanced extraction" (10) and "Extra features" (11) kept, with shorter oral scripts. (12-04)
+- [x] "Limitations" (12), then the backup: divider (13), software architecture (14), Demo (15). (12-04)
+
+## Changes of 12-06
+
+- [x] Flowchart (3): no "At least 2 answers?" check; the AI search goes straight to the summary. (12-06)
+- [x] One search GUI slide (6) instead of two: the search page with "children cancer" typed, both kinds of
+  search checked, the similar and recent searches. The prompt for the LLMs is note 4. The AI search GUI
+  slide is removed, so the slides after it move up by one: AI search output 8, Enhanced extraction 9, Extra
+  features 10, Limitations 11, backup 12 to 14. (12-06)
+- [x] A second AI output slide (9) "AI search output: agreement and citation check": the claims table with
+  Gemini's quote, and the citation check table. Then Limitations (10). (12-06)
+- [x] Backup divider (11) lists the four backup slides: Backup 1 Extra features (12), Backup 2 Enhanced
+  extraction (13), Backup 3 Software architecture (14), Backup 4 Demo (15). Their scripts stay in the notes,
+  not spoken. (12-06)
+- [x] AI search output (8) also shows the summary of each answer: the top of the page (links, summary) on the
+  left, the "Summary of each AI" cards on the right, three notes below. The disagreement is on slide 9 only.
+  (12-06)

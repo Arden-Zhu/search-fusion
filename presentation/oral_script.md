@@ -8,15 +8,15 @@ The numbers come from search 9, the term `Childhood cancer morbidity rate "ethni
 `build_deck.js` puts each block into the speaker notes of its slide. This header and anything after
 a `---` line are not put into the notes.
 
-Demo cautions (not spoken):
+Cautions (not spoken):
 
 - Before the talk: start the app (`python -m search_fusion`), wait until the home page shows, and
   keep Edge open on it.
 - Type the demo term `Childhood cancer incidence rate by race and ethnicity`, but never press Enter
   or click Search: that starts a new 10-minute search with Chrome. Click the similar past search
   instead.
-- If the demo fails, slides 2 and 5 show the same results.
-- Slide 7 (Limitations): Hao named the first one; the other three were added by Claude for Hao to keep or delete.
+- The live demo is in the backup (slide 15): only if there is time. Slides 6 to 9 show the same pages.
+- Slide 10 (Limitations): Hao named the first one; the other three were added by Claude for Hao to keep or delete.
 
 ---
 
@@ -24,53 +24,79 @@ Demo cautions (not spoken):
 
 Hi, I am Hao Zhu. My project title is Search Fusion.
 
-## Slide 2: Data flow
+## Slide 2: Overall plan and feature highlights
 
-This is my data flow. It has three stages, extract, transform and load, and two pipelines that run at the same time. The numbers come from one real search.
+Here is my plan. One search term goes into two pipelines: the Internet and the AI search. Everything is saved in the database, and the web GUI shows new and past results. On the right are my five feature highlights.
 
-In the Internet search, I take the first 50 results from each of the 4 search engines, ads included. I save these 200 raw results in raw_result, and never change them. Then I remove the ads and the duplicates, and load 106 unique URLs into clean_url.
+## Slide 3: Software flowchart
 
-In the AI search, I use API and browser to send the same question to 4 LLMs, and save the 4 answers.
+This is the software flowchart. The term needs at least 5 meaningful words. If the same or a similar term was searched before, I can open the saved results.
 
-Then I use Claude to write an overall summary and a short summary of each answer. It also lists 10 claims, with a quote from each answer that supports each claim or says the opposite.
+Otherwise, the Internet search opens the result pages of each engine until it has 50 results, removes the ads and the duplicates, and ranks the URLs.
 
-"LLMs disagree on 1 of 10" means that for one claim, two LLMs say things that cannot both be true. For example, ChatGPT and Gemini name different groups with the highest cancer rate. 
+The AI search asks the 4 LLMs and writes the summary. Then it checks the cited URLs.
 
-Last, my app checks the 16 URLs that the LLMs cited. First, it compares them with clean_url from the Internet search. Only 2 of them are there. So the LLMs and the search engines mostly use different sources. Then it opens each URL. 12 of them open, so they are verified.
+## Slide 4: Data flow
 
-## Slide 3: Tables
+This is my data flow. Three stages, extract, transform and load. 
 
-My database has 16 tables in 4 groups.
+In the Internet search, take the first 50 results from each of the 4 search engines, ads included. Save the 200 raw results in raw_result. Then remove the ads and the duplicates, and load unique URLs into clean_url.
 
-The blue group is about searches. search_term saves each search term once, with an embedding to find similar past searches. search saves each run of a term. search_history logs every new search and every view of an old result. source lists the 4 search engines and the 4 LLMs. search_source saves the status of each source for one search. page_capture records the screenshot and the HTML file of each result page.
+In the AI search, I use API and browser to send the same question to 4 LLMs, and save the answers. Then I write an overall summary and a short summary of each answer. It also lists 10 claims, with a quote from each answer that supports each claim or says the opposite. "LLMs disagree on 1 of 10" means that for one claim, two LLMs say things that cannot both be true. For example, ChatGPT and Gemini name different groups with the highest cancer rate. 
 
-The green group is the Internet search. raw_result saves every result as it comes, with the ads marked. clean_url saves each unique URL of a search, after the ads and duplicates are removed. clean_url_source saves which engines found each URL.
+Last, my app checks the 16 URLs that the LLMs cited against the Internet search result and check whether they can be opened.
+
+## Slide 5: ER model
+
+The ER model has 16 entities in 4 groups.
+
+The blue group is about searches. search_term saves each search term with an embedding to find similar past searches. search saves each run of a term. search_history logs every search activity. source lists the search engines and the LLMs. search_source saves the status of each source for one search. page_capture records the screenshot and the HTML file of each result page.
+
+The green group is the Internet search. raw_result saves every result as it comes. clean_url saves each unique URL of a search, after the ads and duplicates are removed. clean_url_source saves which engines found each URL.
 
 The brown group is the AI search. ai_answer saves the full answer of each LLM. cited_url saves each URL that the LLMs cited, and the result of the URL check. answer_citation links each answer to the URLs.
 
-The purple group is the summary. summary saves the overall summary of the 4 answers. answer_summary saves the short summary of each answer. claim saves the claims found in the answers. claim_position saves whether each LLM supports each claim, with the quote.
+The purple group is the summary. summary saves the overall summary. answer_summary saves the short summary of each answer. claim saves the claims found in the answers. claim_position saves whether each LLM supports each claim, with the quote.
 
-## Slide 4: Enhanced extraction
+## Slide 6: Search GUI, Internet and AI search
 
-I enhanced the extraction. A search page shows a short address for each result, but the HTML has the full link. For example, Google shows this short address, and this is the full link in the HTML.
+This is the search page. I type the term, and it counts the meaningful words. From two words, similar past searches appear, and I can open their saved results. With both options checked, one click sends the term to the 4 search engines and the 4 LLMs.
 
-For Google and Yahoo, my app opens the result page in my own Chrome, like webbrowser.open. Then it selects all, copies the page, and reads the full links from the HTML on the clipboard. I do this because they blocked automated browsers.
+## Slide 7: Internet search output
 
-For Bing and DuckDuckGo, my app opens the page in a browser window that Playwright controls, and reads the full links from the page's DOM. It needs no keyboard or clipboard, so I can use the computer while it runs.
+This is the Internet search output: 106 unique URLs from 200 raw results, ranked with Reciprocal Rank Fusion. The first 50 are shown, and each URL shows its rank in every engine.
 
-## Slide 5: Extra features
+## Slide 8: AI search output
 
-Here are four extra features. 
+This is the AI search output. At the top are the links to the full answer of each LLM. Below them is the summary of the 4 answers. Further down, each answer also has its own short summary.
 
-First, similar past searches. When I type a term, saved terms with a similar meaning appear and I can open the saved results without a new search.
+## Slide 9: AI search output: agreement and citation check
 
-Second, combined ranking. All URLs are in one list, ranked by Reciprocal Rank Fusion, and each URL shows its rank in every engine.
+Here the answers are compared. A claim is one fact from the answers. Each claim has a check or a cross for every LLM, and I can click it to see the quote. Below is the citation check of the URLs cited in the LLM answers.
 
-Third, agreement and disagreement. A claim is one fact from the answers, for example which group has the highest cancer rate. Each claim has a check or a cross for every LLM. I can click it to see the quote.
+## Slide 10: Limitations
 
-Last, the citation check. It checks the URLs cited in the LLM answers.
+Honest limits. First, Google and Yahoo need my own Chrome on the screen, so I cannot use the computer during the search, and the app cannot run on a server.
 
-## Slide 6: Demo
+Second, the comparison is made by an LLM, so it can miss a disagreement or get one wrong. 
+
+Third, URL verification only checks that the page opens. It does not mean that the page supports the answer. 
+
+Fourth, if a search engine changes its layout, I need to update the extraction.
+
+## Slide 11: Backup
+
+## Slide 12: Backup 1: Extra features (not spoken)
+
+Here are four extra features. First, similar past searches: saved terms with a similar meaning appear while I type, so I can open old results without a new search. Second, Reciprocal Rank Fusion ranks all URLs in one list. Third, each claim, one fact from the answers, has a check or a cross for every LLM. Last, the citation check of the URLs in the LLM answers.
+
+## Slide 13: Backup 2: Enhanced extraction (not spoken)
+
+I enhanced the extraction. A search page shows only a short address, but the HTML has the full link. For Google and Yahoo, my app copies the page from my own Chrome, because they blocked automated browsers. For Bing and DuckDuckGo, it reads the page with Playwright.
+
+## Slide 14: Backup 3: Software architecture
+
+## Slide 15: Backup 4: Demo (only if there is time)
 
 Everything is saved in the database, so the webpage can show past searches without searching again.
 
@@ -81,17 +107,3 @@ This is the Internet result: 106 URLs in one list, with the rank from each engin
 Now the AI tab. At the top is the summary, with links to the 4 full answers. Below it is the disagreement. I click Gemini's cross, and the quote appears. Then I click "Show in the full answer", and the sentence is marked in yellow.
 
 At the bottom of the AI tab is the citation check for each LLM.
-
-## Slide 7: Limitations
-
-My app also has limits. First, Google and Yahoo need my own Chrome on the screen. For about 7 minutes, I cannot use the computer, and the app cannot run on a server.
-
-Second, the comparison is made by an LLM, so it can miss a disagreement or get one wrong. The app checks that each quote is really in the answer, but not that the judgement is right.
-
-Third, URL verification only checks that the page opens. It does not mean that the page supports the answer. 
-
-Fourth, if a search engine changes its layout, I need to update the extraction.
-
-## Slide 8: Backup
-
-## Slide 9: Software architecture
