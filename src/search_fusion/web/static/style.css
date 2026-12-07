@@ -67,6 +67,7 @@ a.tag:hover { border-color:var(--accent); text-decoration:none; }
 /* AI results */
 .card2 { border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin:10px 0; }
 .card2 p { margin:0 0 10px; } .card2.diff { border-left:4px solid var(--no); }
+.full { margin:4px 0 12px; } .full .tag { margin-left:4px; font-size:14px; }
 .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; } .grid .card2 { margin:0; }
 h2.sec { font-size:19px; margin:28px 0 10px; }
 .claims td.c, .claims th.c { text-align:center; } .claims th { font-size:13px; color:var(--muted); font-weight:600; }

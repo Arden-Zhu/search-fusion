@@ -445,10 +445,11 @@ const Ai = {
           <div v-if="summaryFailed" class="alert alert-danger py-2 s">{{ d.error }} <button class="btn btn-outline-danger btn-sm ms-2" @click="redo">Run the summary again</button></div>
           <div v-if="working" class="alert alert-info py-2 s">{{ working }}</div>
 
+          <div class="s full" v-if="answered.length">Full answer of each LLM:
+            <a v-for="a in answered" :key="a.answer_id" class="tag" :href="'#/answer/' + a.answer_id">{{ short(a.display_name) }}</a></div>
           <div class="card2" v-if="d.summary">
             <h2 class="sec mt-0">Summary</h2>
-            <p>{{ d.summary.overall_summary }}</p>
-            <div class="s">Full answers: <template v-for="(a, i) in answered" :key="a.answer_id"><span v-if="i"> | </span><a :href="'#/answer/' + a.answer_id">{{ short(a.display_name) }}</a></template></div>
+            <p class="mb-0">{{ d.summary.overall_summary }}</p>
           </div>
           <div class="card2" v-else-if="!summaryFailed && s.status !== 'running'">
             <p class="mb-0">{{ answered.length < 2 ? 'Fewer than 2 answers: no summary. The answers are shown below.' : 'No summary yet.' }}</p>

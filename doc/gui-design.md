@@ -55,7 +55,7 @@ GUI 用英文，Vue 3 加 Bootstrap 5。决定见 [decisions.md](decisions.md)�
 
 从上到下：
 
-1. **Summary：** 四个回答合起来的 summary，下面是四个完整回答的链接。
+1. **Full answer of each LLM 和 Summary：** 最上面是四个完整回答的链接，下面是四个回答合起来的 summary。
 2. **Disagreements：** 有矛盾的观点，每个 AI 的 ✓ 或 ✗。没有就不显示。
 3. **Summary of each AI：** 四张卡片，各有 **View full answer**。
 4. **Agreement and disagreement：** 所有观点的表格，分歧在最前面。点 ✓ 或 ✗ 弹出原句，再点 **Show in the full answer** 跳到完整回答里的那一句，并标黄。
