@@ -4,11 +4,9 @@
 
 DSE I2400 - Advanced Web Scraping - Project Report
 
-Author: Hao (Arden) Zhu
+Author: Hao Zhu
 Date: 2026-12-08
-GitHub: `https://github.com/Arden-Zhu/search-fusion` (branch `feature/search-fusion`)
-
-> Data correspondence: every number in this report comes from three complete searches. The Internet-side and engine-contribution figures use **search 8** (term: Childhood cancer treatment best hospitals Europe Asia "Latin countries"); the AI pages (summary, disagreement, claims, citation, full answer) use **search 9** (term: Childhood cancer morbidity rate "ethnicity or race", which contains one disagreement); the ETL results table uses **search 8/9/10**.
+GitHub: `https://github.com/Arden-Zhu/search-fusion`
 
 ---
 

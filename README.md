@@ -127,4 +127,4 @@ The full report, covering the system design, database schema, the six creative f
 
 ## License
 
-No license yet. Add one (for example MIT) if you want to allow reuse of the code.
+This project is released under the MIT License. See [`LICENSE`](LICENSE).

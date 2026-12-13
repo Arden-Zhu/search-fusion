@@ -4,12 +4,11 @@
 
 DSE I2400 - Advanced Web Scraping - Project Report
 
-作者：Hao (Arden) Zhu
+作者：Hao Zhu
 日期：2026-12-08
-GitHub：`https://github.com/Arden-Zhu/search-fusion`（branch `feature/search-fusion`）
+GitHub：`https://github.com/Arden-Zhu/search-fusion`
 
 > 本报告的正文先用中文写成，technical terms 保留 English，最终交付版会整份改写成英文。
-> 数据对照：所有数字来自三次完整的搜索。Internet 和 engine contribution 用 **search 8**（term: Childhood cancer treatment best hospitals Europe Asia "Latin countries"）；AI 页（summary、disagreement、claims、citation、full answer）用 **search 9**（term: Childhood cancer morbidity rate "ethnicity or race"，它有一条分歧）；ETL 结果表用 **search 8/9/10**。
 
 ---
 
