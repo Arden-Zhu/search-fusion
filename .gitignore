@@ -43,3 +43,6 @@ desktop.ini
 # Claude Code local settings
 .claude/settings.local.json
 .claude/launch.json
+
+# Private process docs (tracked in a separate private repo)
+report/_private/
