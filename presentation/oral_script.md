@@ -34,33 +34,31 @@ This is the software flowchart. The term needs at least 5 meaningful words. If t
 
 Otherwise, the Internet search opens the result pages of each engine until it has 50 results, removes the ads and the duplicates, and ranks the URLs.
 
-The AI search asks the 4 LLMs and writes the summary. Then it checks the cited URLs.
+The AI search asks the 4 AIs and writes the summary. Then it checks the cited URLs.
 
 ## Slide 4: Data flow
 
-This is my data flow. Three stages, extract, transform and load. 
+This is my data flow, in three stages: extract, transform and load. 
 
-In the Internet search, take the first 50 results from each of the 4 search engines, ads included. Save the 200 raw results in raw_result. Then remove the ads and the duplicates, and load unique URLs into clean_url.
+The Internet search saves the raw results, clean the data, then loads the unique URLs into clean_url. 
 
-In the AI search, I use API and browser to send the same question to 4 LLMs, and save the answers. Then I write an overall summary and a short summary of each answer. It also lists 10 claims, with a quote from each answer that supports each claim or says the opposite. "LLMs disagree on 1 of 10" means that for one claim, two LLMs say things that cannot both be true. For example, ChatGPT and Gemini name different groups with the highest cancer rate. 
-
-Last, my app checks the 16 URLs that the LLMs cited against the Internet search result and check whether they can be opened.
+The AI search saves the answers, summarizes and compare them, and check their citations, then loads the results into tables.
 
 ## Slide 5: ER model
 
 The ER model has 16 entities in 4 groups.
 
-The blue group is about searches. search_term saves each search term with an embedding to find similar past searches. search saves each run of a term. search_history logs every search activity. source lists the search engines and the LLMs. search_source saves the status of each source for one search. page_capture records the screenshot and the HTML file of each result page.
+The blue group is about searches: the search terms with their embeddings to find similar past searches, each search run and history, the sources, the run for each source, and screenshots and saved files.
 
-The green group is the Internet search. raw_result saves every result as it comes. clean_url saves each unique URL of a search, after the ads and duplicates are removed. clean_url_source saves which engines found each URL.
+The green group is the Internet search: the raw results, the clean URLs, and which engines found each URL.
 
-The brown group is the AI search. ai_answer saves the full answer of each LLM. cited_url saves each URL that the LLMs cited, and the result of the URL check. answer_citation links each answer to the URLs.
+The brown group is the AI search: the full answers, and the URLs they cite with the check results.
 
-The purple group is the summary. summary saves the overall summary. answer_summary saves the short summary of each answer. claim saves the claims found in the answers. claim_position saves whether each LLM supports each claim, with the quote.
+The purple group is the summary: the overall summary, the summary of each answer, the claims, and each AI's position with its quote.
 
 ## Slide 6: Search GUI, Internet and AI search
 
-This is the search page. I type the term, and it counts the meaningful words. From two words, similar past searches appear, and I can open their saved results. With both options checked, one click sends the term to the 4 search engines and the 4 LLMs.
+This is the search page. I type the term, and it counts the meaningful words. Similar past searches appear, and I can open their saved results. With both options checked, one click sends the term to Internet search and AI search.
 
 ## Slide 7: Internet search output
 
@@ -68,17 +66,17 @@ This is the Internet search output: 106 unique URLs from 200 raw results, ranked
 
 ## Slide 8: AI search output
 
-This is the AI search output. At the top are the links to the full answer of each LLM. Below them is the summary of the 4 answers. Further down, each answer also has its own short summary.
+This is the AI search output. At the top are the links to the full answer of each AI. Below them is the summary of the 4 answers. Further down, each answer also has its own short summary.
 
 ## Slide 9: AI search output: agreement and citation check
 
-Here the answers are compared. A claim is one fact from the answers. Each claim has a check or a cross for every LLM, and I can click it to see the quote. Below is the citation check of the URLs cited in the LLM answers.
+Here the answers are compared. A claim is one fact from the answers. Each claim has a check or a cross for every AI, and I can click it to see the quote. Below is the citation check of the URLs cited in the AI answers.
 
 ## Slide 10: Limitations
 
 Honest limits. First, Google and Yahoo need my own Chrome on the screen, so I cannot use the computer during the search, and the app cannot run on a server.
 
-Second, the comparison is made by an LLM, so it can miss a disagreement or get one wrong. 
+Second, the comparison is made by an AI, so it can miss a disagreement or get one wrong. 
 
 Third, URL verification only checks that the page opens. It does not mean that the page supports the answer. 
 
@@ -88,7 +86,7 @@ Fourth, if a search engine changes its layout, I need to update the extraction.
 
 ## Slide 12: Backup 1: Extra features (not spoken)
 
-Here are four extra features. First, similar past searches: saved terms with a similar meaning appear while I type, so I can open old results without a new search. Second, Reciprocal Rank Fusion ranks all URLs in one list. Third, each claim, one fact from the answers, has a check or a cross for every LLM. Last, the citation check of the URLs in the LLM answers.
+Here are four extra features. First, similar past searches: saved terms with a similar meaning appear while I type, so I can open old results without a new search. Second, Reciprocal Rank Fusion ranks all URLs in one list. Third, each claim, one fact from the answers, has a check or a cross for every AI. Last, the citation check of the URLs in the AI answers.
 
 ## Slide 13: Backup 2: Enhanced extraction (not spoken)
 
@@ -106,4 +104,4 @@ This is the Internet result: 106 URLs in one list, with the rank from each engin
 
 Now the AI tab. At the top is the summary, with links to the 4 full answers. Below it is the disagreement. I click Gemini's cross, and the quote appears. Then I click "Show in the full answer", and the sentence is marked in yellow.
 
-At the bottom of the AI tab is the citation check for each LLM.
+At the bottom of the AI tab is the citation check for each AI.

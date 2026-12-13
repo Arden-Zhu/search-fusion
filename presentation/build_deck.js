@@ -95,7 +95,7 @@ function fit(s, name, x, y, w, h, o) {
   const s = newSlide(null, 1);
   s.addImage({ path: IMG("logo.png"), x: 1.0, y: 2.25, w: 2.0, h: 1.5 });
   txt(s, "Search Fusion", { x: 3.35, y: 2.2, w: 9, h: 1.0, fontFace: BOLD, fontSize: 54, color: C.head, valign: "middle" });
-  txt(s, "4 search engines and 4 LLMs, one search term", { x: 3.4, y: 3.2, w: 9, h: 0.5, fontSize: 20, color: C.sub, valign: "middle" });
+  txt(s, "4 search engines and 4 AIs, one search term", { x: 3.4, y: 3.2, w: 9, h: 0.5, fontSize: 20, color: C.sub, valign: "middle" });
   txt(s, "Hao Zhu", { x: 3.4, y: 4.35, w: 9, h: 0.45, fontFace: BOLD, fontSize: 20, color: C.ink, valign: "middle" });
   txt(s, "DSE I2400 Advanced Web Scraping, course project", { x: 3.4, y: 4.8, w: 9, h: 0.4, fontSize: 15, color: C.sub, valign: "middle" });
   stripes(s, 0, 7.3, W, 0.2);
@@ -125,8 +125,8 @@ function fit(s, name, x, y, w, h, o) {
     [C.green, "Enhanced extraction", "Full URLs from the page HTML, not the short address on the screen."],
     [C.blue, "Similar past searches", "Saved terms with a similar meaning appear while I type."],
     [C.green, "Combined ranking", "All URLs in one list, ranked by Reciprocal Rank Fusion."],
-    [C.purple, "Agreement and disagreement", "Each claim has a check or a cross for every LLM."],
-    [C.brown, "Citation check", "Checks the URLs cited in the LLM answers."],
+    [C.purple, "Agreement and disagreement", "Each claim has a check or a cross for every AI."],
+    [C.brown, "Citation check", "Checks the URLs cited in the AI answers."],
   ], 0.86, 0.15);
 })();
 
@@ -188,7 +188,7 @@ function fit(s, name, x, y, w, h, o) {
 
   // AI search
   txt(s, "AI search", { x: 3.0, y: 4.75, w: 4, h: 0.3, fontFace: BOLD, fontSize: 14, color: C.brown[0] });
-  flow("FLOWCHART_PROCESS", 3.0, A - 0.425, 2.15, 0.85, C.brown, "Ask the 4 LLMs the same question", { fontSize: 11.5 });
+  flow("FLOWCHART_PROCESS", 3.0, A - 0.425, 2.15, 0.85, C.brown, "Ask the 4 AIs the same question", { fontSize: 11.5 });
   line(s, 5.15, A, 7.85, A, true);
   flow("FLOWCHART_PROCESS", 7.85, A - 0.425, 1.85, 0.85, C.purple, "Summary, claims and quotes");
   line(s, 9.7, A, 9.95, A, true);
@@ -235,11 +235,11 @@ function fit(s, name, x, y, w, h, o) {
   line(s, 5.15, mid("B"), 5.95, mid("B"), true);
   line(s, 8.85, mid("B"), 9.65, mid("B"), true);
 
-  box("E", "C", C.brown, "AI search", ["4 LLMs"]);
+  box("E", "C", C.brown, "AI search", ["4 AIs"]);
   box("E", "D", C.gray, "ai_answer", ["4 answers"]);
   box("T", "D", C.purple, "Summarize, compare", ["the 4 answers"]);
   box("L", "D", C.gray, "summary", ["overall and single"]);
-  box("L", "E", C.gray, "claim", ["LLMs disagree on 1 of 10"]);
+  box("L", "E", C.gray, "claim", ["AIs disagree on 1 of 10"]);
   box("T", "F", C.brown, "Check citations", ["compare with clean_url", "open each URL"], FH);
   box("L", "F", C.gray, "cited_url", ["2 of 16 in clean_url", "12 of 16 verified"], FH);
   line(s, 3.65, ROW.C + RH, 3.65, ROW.D, true);
@@ -281,9 +281,9 @@ function notes(s, items, color, x, y, w, across) {
   fit(s, "gui_search.png", 0.6, 1.3, 6.2, 5.65, { frame: true, top: true });
   notes(s, [
     ["Search term", "At least 5 meaningful words to search. Fillers and AND / OR / NOT do not count."],
-    ["Two options", "With both checked, one click sends the term to the 4 search engines and the 4 LLMs."],
+    ["Two options", "With both checked, one click sends the term to the 4 search engines and the 4 AIs."],
     ["Similar past searches", "From 2 meaningful words. Click one to open its saved results."],
-    ["The prompt for the LLMs", "The term, then: \"Search the web and answer in at most 400 words. Cite your sources. Give the full URL of each source.\""],
+    ["The prompt for the AIs", "The term, then: \"Search the web and answer in at most 400 words. Cite your sources. Give the full URL of each source.\""],
   ], C.blue, 7.45, 1.45, 5.4, false);
 })();
 
@@ -306,9 +306,9 @@ function notes(s, items, color, x, y, w, across) {
   fit(s, "gui_ai_output.png", 0.5, 1.3, 6.25, 3.9, { frame: true, top: true });
   fit(s, "gui_ai_each.png", 6.95, 1.3, 5.88, 3.9, { frame: true, top: true });
   notes(s, [
-    ["Full answer of each LLM", "One link per model, to its saved answer."],
+    ["Full answer of each AI", "One link per model, to its saved answer."],
     ["Summary", "The 4 answers in one summary, written by Claude."],
-    ["Summary of each answer", "A short summary of each LLM's answer, with a link to the full answer."],
+    ["Summary of each answer", "A short summary of each AI's answer, with a link to the full answer."],
   ], C.brown, 0.5, 4.95, 3.9, true);
 })();
 
@@ -325,7 +325,7 @@ function notes(s, items, color, x, y, w, across) {
   part(1.3, 2.3, "gui_disagreement.png", C.purple, "Agreement and disagreement",
     "A claim is one fact from the answers. ✓ supports it, ✗ says the opposite. Click a mark to see the quote.");
   part(3.95, 2.9, "gui_citations.png", C.brown, "Citation check",
-    "Checks the URLs cited in the LLM answers: does each one open, and did the search engines find it too?");
+    "Checks the URLs cited in the AI answers: does each one open, and did the search engines find it too?");
 })();
 
 // ================================================================ 10. Limitations
@@ -333,7 +333,7 @@ function notes(s, items, color, x, y, w, across) {
   const s = newSlide("Limitations", 10);
   const items = [
     ["Google and Yahoo need my own Chrome on the screen", "For about 7 minutes I cannot use the computer, and the app cannot run on a server or search several terms at once."],
-    ["The comparison is made by an LLM", "It can miss a disagreement or get one wrong. The app checks that each quote is in the answer, not that the judgement is right."],
+    ["The comparison is made by an AI", "It can miss a disagreement or get one wrong. The app checks that each quote is in the answer, not that the judgement is right."],
     ["URL verification only checks that the page opens", "It does not mean the page supports the answer."],
     ["Page layouts change", "If a search engine changes its HTML, the extraction must be updated."],
   ];
@@ -364,8 +364,8 @@ function notes(s, items, color, x, y, w, across) {
   const cells = [
     [C.blue, "Similar past searches", "Saved terms with a similar meaning appear while I type. Click one to see its results, without a new search.", "gui_similar.png"],
     [C.green, "Combined ranking", "All URLs in one list, ranked by Reciprocal Rank Fusion. Each URL shows its rank in every engine.", "gui_ranking.png"],
-    [C.purple, "Agreement and disagreement", "A claim is one fact from the answers. Each LLM gets a check or a cross for it. Click one to see the quote.", "gui_disagreement.png"],
-    [C.brown, "Citation check", "Checks the URLs cited in the LLM answers: does each one open, and did the search engines find it too?", "gui_citations.png"],
+    [C.purple, "Agreement and disagreement", "A claim is one fact from the answers. Each AI gets a check or a cross for it. Click one to see the quote.", "gui_disagreement.png"],
+    [C.brown, "Citation check", "Checks the URLs cited in the AI answers: does each one open, and did the search engines find it too?", "gui_citations.png"],
   ];
   cells.forEach(([color, title, caption, image], i) => {
     const x = 0.5 + (i % 2) * 6.33, y = 1.2 + Math.floor(i / 2) * 2.92, w = 6.0, h = 2.75;
@@ -429,7 +429,7 @@ function notes(s, items, color, x, y, w, across) {
 
   const RX = 7.75, RW = 5.1;
   block(RX, 1.25, RW, 1.4, C.green, "Search engines", ["Google, Yahoo: my own Chrome, keyboard and clipboard", "Bing, DuckDuckGo: Playwright with Edge"]);
-  block(RX, 2.95, RW, 1.9, C.brown, "LLMs", ["Claude: Claude API, Sonnet 5.5 with web search", "ChatGPT: OpenAI Responses API with web search", "Copilot: Azure OpenAI, gpt-5-mini", "Gemini: the web page, with Playwright"]);
+  block(RX, 2.95, RW, 1.9, C.brown, "AIs", ["Claude: Claude API, Sonnet 5.5 with web search", "ChatGPT: OpenAI Responses API with web search", "Copilot: Azure OpenAI, gpt-5-mini", "Gemini: the web page, with Playwright"]);
   block(RX, 5.15, RW, 1.3, C.purple, "Other tools", ["Summary: Claude Sonnet 5.5", "Similar searches: fastembed, bge-small-en-v1.5", "Citation check: Python urllib"]);
   line(s, LX + LW, 4.1, 7.3, 4.1, false);
   line(s, 7.3, 4.1, 7.3, 1.95, false);
@@ -449,7 +449,7 @@ function notes(s, items, color, x, y, w, across) {
     ["Home", "type a term; a similar past search appears; open it, with no new search"],
     ["Internet results", "106 URLs in one list, then only Google"],
     ["AI results", "the summary, the disagreement, the quote in the full answer"],
-    ["Citation check", "the URLs that each LLM cited"],
+    ["Citation check", "the URLs that each AI cited"],
   ];
   steps.forEach(([lead, body], i) => {
     const y = 1.95 + i * 0.95;

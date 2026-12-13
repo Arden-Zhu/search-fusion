@@ -77,3 +77,10 @@ followed by the summary. The deck of 11-29 is in `archive/search_fusion_2026-11-
 - [x] AI search output (8) also shows the summary of each answer: the top of the page (links, summary) on the
   left, the "Summary of each AI" cards on the right, three notes below. The disagreement is on slide 9 only.
   (12-06)
+
+## Changes of 12-07
+
+- [x] "AI" instead of "LLM" on the slides, in the oral script and in the notes ("4 AIs", "each AI", "the AI
+  answers"), and in `data_flow.svg`. (12-07)
+- [x] GUI label "Full answer of each AI" (was "LLM") in `app.js` and `doc/gui-design.md`; the screenshots are
+  taken again with `make_images.py`, so slide 8 shows the new label. (12-07)
