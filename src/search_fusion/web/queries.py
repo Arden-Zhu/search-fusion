@@ -33,6 +33,32 @@ def rank_urls(found, k=RRF_K):
     return sorted(urls.values(), key=lambda u: (-u["score"], min(u["ranks"].values()), u["url"]))
 
 
+def domain(url_key):
+    """The site of a canonical URL key: everything before the first slash."""
+    return url_key.split("/")[0] if url_key else ""
+
+
+def jaccard(a, b):
+    """|a and b| / |a or b| for two sets, and 0 when both are empty."""
+    return len(a & b) / len(a | b) if (a or b) else 0.0
+
+
+def overlap_matrix(sets, order):
+    """A square matrix of Jaccard similarity and shared count for the engines in order.
+
+    sets: {engine: set of keys}. The diagonal carries the engine's own count instead of 1.0."""
+    matrix = []
+    for a in order:
+        line = []
+        for b in order:
+            if a == b:
+                line.append({"jaccard": None, "shared": len(sets[a]), "count": len(sets[a])})
+            else:
+                line.append({"jaccard": round(jaccard(sets[a], sets[b]), 2), "shared": len(sets[a] & sets[b])})
+        matrix.append(line)
+    return matrix
+
+
 def citation_label(check_result, in_results, compared):
     """in_results, not_in_results, opens (nothing to compare with), not_found, unverified, unchecked."""
     if check_result is None:
@@ -279,3 +305,53 @@ def running(cur):
     return one(cur, """
         SELECT s.search_id, t.term_text AS term, s.started_at FROM search s
         JOIN search_term t ON t.term_id = s.term_id WHERE s.status = 'running'""")  # fmt: skip
+
+
+def contribution(cur, search_id):
+    """What each engine contributed to one Internet search, and how much the engines overlap.
+
+    Everything is worked out here from the raw and clean results, nothing is stored. For each engine:
+    its raw links split into ads, within-engine duplicates and the distinct URLs that were kept; how
+    many of those URLs and sites only it found; and its share of all URLs. The two matrices give the
+    Jaccard overlap of the engines by page (URL) and by site (domain)."""
+    engines = rows(cur, """
+        SELECT x.display_name AS name FROM search_source s JOIN source x ON x.source_id = s.source_id
+        WHERE s.search_id = ? AND x.kind = 'engine' ORDER BY x.source_id""", search_id)  # fmt: skip
+    if not engines:
+        return None
+    order = [e["name"] for e in engines]
+    raw = {r["name"]: r for r in rows(cur, """
+        SELECT x.display_name AS name, COUNT(*) AS links, COALESCE(SUM(CAST(w.is_ad AS INT)), 0) AS ads
+        FROM raw_result w JOIN page_capture p ON p.page_id = w.page_id
+        JOIN search_source s ON s.search_source_id = p.search_source_id JOIN source x ON x.source_id = s.source_id
+        WHERE s.search_id = ? AND x.kind = 'engine' GROUP BY x.display_name""", search_id)}  # fmt: skip
+    found = rows(cur, """
+        SELECT c.clean_id, c.url_key, x.display_name AS name
+        FROM clean_url c JOIN clean_url_source u ON u.clean_id = c.clean_id JOIN source x ON x.source_id = u.source_id
+        WHERE c.search_id = ?""", search_id)  # fmt: skip
+    urls_of = {n: set() for n in order}          # engine -> its distinct URL keys
+    sites_of = {n: set() for n in order}         # engine -> its distinct domains
+    engines_of_url, engines_of_site = {}, {}     # key/domain -> the engines that found it
+    for r in found:
+        site = domain(r["url_key"])
+        urls_of[r["name"]].add(r["url_key"])
+        sites_of[r["name"]].add(site)
+        engines_of_url.setdefault(r["url_key"], set()).add(r["name"])
+        engines_of_site.setdefault(site, set()).add(r["name"])
+    total_urls, total_sites = len(engines_of_url), len(engines_of_site)
+    stats = []
+    for n in order:
+        links = raw[n]["links"] if n in raw else 0
+        ads = raw[n]["ads"] if n in raw else 0
+        distinct = len(urls_of[n])
+        stats.append({
+            "engine": n, "links": links, "ads": ads, "distinct": distinct,
+            "duplicates": max(0, links - ads - distinct),
+            "only": sum(engines_of_url[k] == {n} for k in urls_of[n]),
+            "share": round(distinct / total_urls, 3) if total_urls else 0,
+            "sites": len(sites_of[n]),
+            "only_sites": sum(engines_of_site[d] == {n} for d in sites_of[n]),
+            "ad_share": round(ads / links, 3) if links else 0,
+        })  # fmt: skip
+    return {"order": order, "engines": stats, "total_urls": total_urls, "total_sites": total_sites,
+            "page_overlap": overlap_matrix(urls_of, order), "site_overlap": overlap_matrix(sites_of, order)}  # fmt: skip

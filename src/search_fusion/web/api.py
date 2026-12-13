@@ -94,6 +94,11 @@ def ai(search_id):
     return jsonify(queries.ai(cur(), search_id))
 
 
+@api.get("/searches/<int:search_id>/contribution")
+def contribution(search_id):
+    return found(queries.contribution(cur(), search_id))
+
+
 @api.post("/searches/<int:search_id>/view")
 def view(search_id):
     """The user opened a saved result: one row in search_history."""

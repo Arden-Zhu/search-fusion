@@ -99,4 +99,29 @@ h2.sec { font-size:19px; margin:28px 0 10px; }
 .dlg h3 { font-size:20px; margin:0 0 8px; } .dlg .btns { display:flex; gap:10px; justify-content:flex-end; margin-top:16px; flex-wrap:wrap; }
 .dlg textarea { width:100%; height:140px; font-size:14px; } .dlg pre { background:var(--soft); padding:10px; border-radius:8px; white-space:pre-wrap; font-size:13px; }
 
-@media (max-width:720px) { .grid, .cols { grid-template-columns:1fr; } .steps b { width:110px; } .logo { font-size:36px; } }
+/* date line (Feature B) and engine-comparison link */
+.when { white-space:nowrap; }
+.older { background:#fff4d6; color:#7a5b00; border-radius:12px; padding:0 9px; font-size:12px; white-space:nowrap; }
+.cmp-link { border:1px solid var(--line); border-radius:12px; padding:1px 10px; font-size:13px; white-space:nowrap; }
+.cmp-link:hover { border-color:var(--accent); text-decoration:none; }
+
+/* engine comparison */
+.bars { margin:4px 0 8px; }
+.brow { display:flex; align-items:center; gap:12px; margin:7px 0; }
+.bname { width:92px; flex:none; font-size:14px; }
+.btrack { flex:1; display:flex; height:24px; border-radius:6px; overflow:hidden; background:var(--soft); }
+.bseg { flex:none; display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px; overflow:hidden; white-space:nowrap; min-width:0; }
+.bseg.kept { background:#3b78e7; } .bseg.dup { background:#e08a3c; } .bseg.ad { background:#0c8a8a; }
+.btot { width:30px; flex:none; text-align:right; color:var(--muted); font-size:14px; }
+.blegend { display:flex; gap:18px; flex-wrap:wrap; margin:2px 0 8px; }
+.blegend .sw { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+.sw.kept { background:#3b78e7; } .sw.dup { background:#e08a3c; } .sw.ad { background:#0c8a8a; }
+.contrib td, .contrib th { font-size:14px; } .contrib th { color:var(--muted); font-weight:600; }
+.matrices { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+.mx-title { font-size:15px; margin:4px 0 8px; }
+.overlap { table-layout:fixed; } .overlap td, .overlap th { text-align:center; border:1px solid var(--line); padding:7px 4px; font-size:13px; }
+.overlap thead th, .overlap tbody th { background:var(--soft); color:var(--muted); font-weight:600; }
+.overlap td.diag { background:var(--soft); color:var(--muted); }
+.overlap .shared { font-size:11px; opacity:.85; }
+
+@media (max-width:720px) { .grid, .cols, .matrices { grid-template-columns:1fr; } .steps b { width:110px; } .logo { font-size:36px; } }

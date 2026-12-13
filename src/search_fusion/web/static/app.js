@@ -167,7 +167,7 @@ function moveToLatest(s, kind) {
   return true;
 }
 
-/* "Searched [date]" and "Search again" (only this kind). */
+/* When this result was searched, a picker for earlier dates, and "Run Search Again" (only this kind). */
 const DateLine = {
   props: { search: Object, kind: String },
   setup(props) {
@@ -177,16 +177,19 @@ const DateLine = {
       if (!list.some(d => d.search_id === props.search.search_id)) list.unshift({ search_id: props.search.search_id, started_at: props.search.started_at });
       return list;
     });
+    const isLatest = computed(() => !options.value.length || options.value[0].search_id === props.search.search_id);
     const pick = e => openSaved(props.kind, Number(e.target.value));
     const again = () => begin(props.search.term, { internet: props.kind === 'internet', ai: props.kind === 'ai' }, false);
-    return { options, pick, again, when };
+    return { options, isLatest, pick, again, when, search: props.search };
   },
   template: `
     <span class="muted">Searched</span>
-    <select class="form-select form-select-sm" :value="search.search_id" @change="pick" aria-label="Date of the search">
+    <b class="when">{{ when(search.started_at) }}</b>
+    <span v-if="!isLatest" class="older">older result</span>
+    <select v-if="options.length > 1" class="form-select form-select-sm" :value="search.search_id" @change="pick" aria-label="See another date">
       <option v-for="(d, i) in options" :key="d.search_id" :value="d.search_id">{{ when(d.started_at) }}{{ i === 0 ? ' (latest)' : '' }}</option>
     </select>
-    <button class="btn btn-outline-secondary btn-sm" @click="again">Search again</button>`,
+    <button class="btn btn-outline-primary btn-sm" @click="again">Run Search Again</button>`,
 };
 
 /* A running search: say so, and link to its progress. */
@@ -350,7 +353,8 @@ const Internet = {
     const failed = computed(() => d.value ? d.value.engines.filter(e => e.status === 'failed') : []);
     const working = computed(() => d.value ? d.value.engines.filter(e => e.status === 'done').length : 0);
     const startNow = () => begin(s.value.term, { internet: true, ai: false }, false);
-    return { s, d, engine, all, chips, shown, visible, failed, working, startNow, COLOR, plural };
+    const goCompare = () => go('compare/' + s.value.search_id);
+    return { s, d, engine, all, chips, shown, visible, failed, working, startNow, goCompare, COLOR, plural };
   },
   template: `
     <Bar :term="s && s.term"/>
@@ -361,6 +365,7 @@ const Internet = {
         <template v-if="d">
           <div class="line s">
             <span><b>{{ plural(d.urls.length, 'URL') }}</b> from {{ plural(working, 'engine') }} <span class="muted">({{ d.raw }} raw results, {{ d.ads }} ads and {{ d.duplicates }} duplicates removed)</span></span>
+            <a class="cmp-link" @click="goCompare">Engine comparison</a>
             <span class="sp"></span><DateLine :search="s" kind="internet"/>
           </div>
           <div v-for="e in failed" :key="e.name" class="alert alert-danger py-2 s"><b>{{ e.name }} failed:</b> {{ e.error }}</div>
@@ -385,6 +390,93 @@ const Internet = {
         <div v-else class="mt-4">
           <p>No Internet search for this term yet.</p>
           <button class="btn btn-primary" @click="startNow">Start the Internet search</button>
+        </div>
+      </div>
+    </template>`,
+};
+
+/* Engine comparison: what each engine contributed to one Internet search, and how they overlap. */
+const Compare = {
+  components: { Bar, StillRunning, BackToTop },
+  setup() {
+    const s = ref(null), d = ref(null);
+    async function load() {
+      s.value = await api.get(`/searches/${route.id}`);
+      d.value = await api.get(`/searches/${route.id}/contribution`).catch(() => null);
+    }
+    watch(() => route.id, () => route.name === 'compare' && load());
+    onMounted(load);
+    const maxLinks = computed(() => d.value ? Math.max(1, ...d.value.engines.map(e => e.links)) : 1);
+    const seg = (v) => (v / maxLinks.value * 100).toFixed(2) + '%';
+    const pct = v => (v * 100).toFixed(1) + '%';
+    const heat = c => c && c.jaccard != null ? { background: `rgba(11,92,173,${(0.08 + 0.92 * c.jaccard).toFixed(3)})`, color: c.jaccard > 0.45 ? '#fff' : 'inherit' } : {};
+    const back = () => go('internet/' + s.value.search_id);
+    return { s, d, maxLinks, seg, pct, heat, back, COLOR };
+  },
+  template: `
+    <Bar :term="s && s.term"/>
+    <template v-if="s">
+      <nav class="tabs"><a @click="back">Internet</a><a class="on">Engine comparison</a></nav>
+      <div class="wrap">
+        <StillRunning :search="s"/>
+        <template v-if="d">
+          <div class="line s">
+            <span><b>{{ d.total_urls }} distinct URLs</b> across {{ d.order.length }} engines, on {{ d.total_sites }} sites</span>
+            <span class="sp"></span><a @click="back">Back to results</a>
+          </div>
+
+          <h2 class="sec mt-0">What each engine contributed</h2>
+          <p class="s muted mb-2">Every result link each engine returned, split into the distinct URLs that were kept, the within-engine duplicates, and the ads. Bar width is the number of links.</p>
+          <div class="bars">
+            <div class="brow" v-for="e in d.engines" :key="e.engine">
+              <span class="bname">{{ e.engine }}</span>
+              <span class="btrack">
+                <span class="bseg kept" :style="{width: seg(e.distinct)}">{{ e.distinct }}</span>
+                <span class="bseg dup" v-if="e.duplicates" :style="{width: seg(e.duplicates)}">{{ e.duplicates }}</span>
+                <span class="bseg ad" v-if="e.ads" :style="{width: seg(e.ads)}">{{ e.ads }}</span>
+              </span>
+              <span class="btot">{{ e.links }}</span>
+            </div>
+          </div>
+          <div class="blegend s muted"><span><i class="sw kept"></i>Distinct (kept)</span><span><i class="sw dup"></i>Within-engine duplicates</span><span><i class="sw ad"></i>Ads</span></div>
+
+          <div class="table-responsive">
+            <table class="table contrib">
+              <thead><tr><th>Engine</th><th>Links</th><th>Distinct URLs</th><th>Only this engine</th><th>Share of all URLs</th><th>Sites</th><th>Only-this-engine sites</th><th>Ad share</th></tr></thead>
+              <tbody><tr v-for="e in d.engines" :key="e.engine">
+                <td><span class="dot" :style="{background: COLOR[e.engine]}"></span>{{ e.engine }}</td>
+                <td>{{ e.links }}</td><td>{{ e.distinct }}</td><td>{{ e.only }}</td><td>{{ pct(e.share) }}</td>
+                <td>{{ e.sites }}</td><td>{{ e.only_sites }}</td><td>{{ pct(e.ad_share) }}</td>
+              </tr></tbody>
+            </table>
+          </div>
+
+          <h2 class="sec">Overlap between engines</h2>
+          <p class="s muted mb-3">Jaccard similarity: shared / combined. Darker is more overlap; each cell shows the value and the shared count. The same page rarely appears twice, but the same site often does.</p>
+          <div class="matrices">
+            <div v-for="m in [{t:'Same page (URL)', k:'page_overlap'}, {t:'Same site (domain)', k:'site_overlap'}]" :key="m.k">
+              <h3 class="mx-title">{{ m.t }}</h3>
+              <div class="table-responsive">
+                <table class="table overlap">
+                  <thead><tr><th></th><th v-for="n in d.order" :key="n">{{ n }}</th></tr></thead>
+                  <tbody>
+                    <tr v-for="(a, i) in d.order" :key="a">
+                      <th>{{ a }}</th>
+                      <td v-for="(b, j) in d.order" :key="b" :class="{diag: i === j}" :style="heat(d[m.k][i][j])">
+                        <template v-if="d[m.k][i][j].jaccard === null">{{ d[m.k][i][j].count }}</template>
+                        <template v-else><b>{{ d[m.k][i][j].jaccard.toFixed(2) }}</b><div class="shared">{{ d[m.k][i][j].shared }} shared</div></template>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <BackToTop/>
+        </template>
+        <div v-else class="mt-4">
+          <p>No Internet search for this term to compare.</p>
+          <a @click="back">Back to results</a>
         </div>
       </div>
     </template>`,
@@ -445,7 +537,7 @@ const Ai = {
           <div v-if="summaryFailed" class="alert alert-danger py-2 s">{{ d.error }} <button class="btn btn-outline-danger btn-sm ms-2" @click="redo">Run the summary again</button></div>
           <div v-if="working" class="alert alert-info py-2 s">{{ working }}</div>
 
-          <div class="s full" v-if="answered.length">Full answer of each LLM:
+          <div class="s full" v-if="answered.length">Full answer of each AI:
             <a v-for="a in answered" :key="a.answer_id" class="tag" :href="'#/answer/' + a.answer_id">{{ short(a.display_name) }}</a></div>
           <div class="card2" v-if="d.summary">
             <h2 class="sec mt-0">Summary</h2>
@@ -674,7 +766,7 @@ const Dialogs = {
 
 /* ---------- the app ---------- */
 
-const PAGES = { home: Home, progress: Progress, internet: Internet, ai: Ai, answer: AnswerPage, history: History };
+const PAGES = { home: Home, progress: Progress, internet: Internet, compare: Compare, ai: Ai, answer: AnswerPage, history: History };
 
 createApp({
   components: { Dialogs },
