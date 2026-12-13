@@ -44,11 +44,19 @@ This section introduces the whole system from three complementary angles, to set
 
 **Figure 1: system data flow.** Figure 1 shows where the data goes, organized by the three **Extract / Transform / Load** stages. A term splits into two paths: the Internet path runs Extract (capture raw results plus screenshots), Transform (remove ads, de-duplicate) and Load (store the clean URL list) over four engines; the AI path collects answers from four AIs and builds the summary and citation check. Everything both paths produce is written into `DE_WEB_SEARCH` on SQL Server. On the far right, the Flask + Vue GUI **only reads from the database** and never scrapes, which fully decouples "collection" from "display".
 
-**Figure 2 takes a different angle: the control flow, in what order a single search happens.** A term first passes two checks: does it have at least 5 meaningful words (blocked if not), and is there a semantically similar past search (if so, the user can choose to open the old results directly and avoid repeating a ~10-minute scrape). When a search really runs, the Internet and AI pipelines run in parallel, each step writing its results to the database immediately, and everything finally lands in the GUI.
+**Figure 2 takes a different angle: the control flow, in what order a single search happens.** A term first passes two gates: does it have at least 5 meaningful words (blocked if not, with a loop back to editing), and is there a semantically similar past search (if so, the user can open the old results directly and avoid repeating a ~10-minute scrape). When a search really runs, it runs one at a time, and the Internet and AI pipelines run in parallel; each step writes its result to the database as it finishes, and everything finally lands in the GUI. Figure 2 is the orchestration; the two pipelines are drawn in full in **Figure 2b** (Internet search / ETL) and **Figure 2c** (AI search), so the decisions and recovery paths inside each are visible rather than hidden in one box.
 
-![Figure 2: software flowchart. Enter a search term -> check meaningful words -> check whether to view a past result -> split into an Internet pipeline (page through until 50 results, remove ads and duplicates, RRF ranking) and an AI pipeline (ask four AIs, summary/claims, citation check), merging into "Show the results in the GUI".](images/software_flowchart.png)
+![Figure 2: main control flow. Enter a search term -> check at least 5 meaningful words (loop back if not) -> if a similar past search exists, optionally open the saved result -> otherwise run one search at a time, forking into the Internet (ETL) and AI pipelines -> show the results in the GUI.](images/software_flowchart.png)
 
-**Figure 2: software flowchart.** In the Internet pipeline each engine pages through until it has 50 results or stops finding new ones, then ads are removed, duplicates merged, and the RRF combined ranking computed; in the AI pipeline, after asking the four AIs, the summary and claims are built, and finally the citation check runs (comparing the source URLs the AIs give against the Internet path's clean URLs). Figure 1 is about "what the data is stored as", Figure 2 about "in what order things happen"; the two are complementary.
+**Figure 2: main control flow.** The two gates (meaningful words, similar past search) decide whether a search runs at all; a real search runs one at a time and forks into the two pipelines, which rejoin at the GUI. Every step writes its result to the database as it finishes, and the GUI only reads the database. Figure 1 is about "what the data is stored as", Figure 2 about "in what order things happen"; the two pipelines are expanded next in Figures 2b and 2c.
+
+![Figure 2b: Internet search (ETL) detail. For each of the four engines, pick the capture method (Google/Yahoo through the user's Chrome, Bing/DuckDuckGo through Playwright), page through until 50 results or no new ones with a wait between pages, save screenshots/HTML and raw results, and on a failed page record the error and skip the engine; then remove ads, canonicalize and de-duplicate, load the clean list, and compute the RRF ranking at display time.](images/software_flowchart_internet.png)
+
+**Figure 2b: Internet search (ETL) detail.** This expands the Internet pipeline: the capture-method branch per engine, the page-by-page loop with its 10-20 s wait, the per-engine failure path (record the error, skip the engine, keep the rest), and then Transform (remove ads, canonical `url_key`, de-duplicate), Load (`clean_url` + `clean_url_source`), and the RRF ranking computed at display time (§3.2, §4, §6.1).
+
+![Figure 2c: AI search detail. For each AI, reach it by API (Claude, ChatGPT, Copilot/Azure) or web (Gemini), with a manual-paste fallback if no answer comes; save each answer; summarize the four into claims with each AI's stance and quoted sentence; verify each quote really appears in the answer (flagged and not counted if not); then open every cited URL and classify it as in_results / not_in_results / not_found / unverified.](images/software_flowchart_ai.png)
+
+**Figure 2c: AI search detail.** This expands the AI pipeline: the api / web / manual branch per AI, the summary that extracts claims and each AI's stance with a quoted sentence, the quote-verification gate (an unfound quote is flagged and not counted, §6.3), and the citation check that opens each cited URL and sorts it into four labels (§6.4). As everywhere else, the summary, the consensus and the citation labels are computed at display time, not stored (§3.2).
 
 The stack and layering are shown in Figure 3:
 
@@ -100,7 +108,7 @@ A few more things are worth noting at the database level:
 
 ## 4. Internet search: Data Ingestion Engine (ETL)
 
-**This is the Internet search of the two search modes; it runs the Extract-Transform-Load (ETL) pipeline.** This section covers how the ingestion engine turns a term into a clean, de-duplicated, source-tagged list of URLs in the database, which is the Internet pipeline in Figure 2 (§2).
+**This is the Internet search of the two search modes; it runs the Extract-Transform-Load (ETL) pipeline.** This section covers how the ingestion engine turns a term into a clean, de-duplicated, source-tagged list of URLs in the database, which is the Internet pipeline in Figure 2b (§2).
 
 ### 4.1 Extract (search and capture)
 
@@ -181,6 +189,27 @@ All four AIs receive the **same prompt** (under 400 words, asked to cite sources
 ![Figure 8: the Full answer page, showing the complete original text of one AI's answer, with a switcher between the four AIs at the top.](images/gui_full_answer.png)
 
 **Figure 8: the Full answer page.** Each AI's full answer is stored verbatim in `ai_answer.answer_text`, and this page shows the original text; clicking a quoted sentence in the consensus table brings you here and jumps to that sentence, highlighted (§6.3).
+
+### 5.1 Cost of one AI search
+
+**The Internet search uses no paid API: it scrapes pages, so it costs nothing. The AI search calls two paid APIs; the other two AI slots cost the project nothing.** Claude is reached through the Claude API and ChatGPT through the OpenAI Responses API, both paid; Gemini is read from its web page, and the Copilot slot runs on Azure credits, so both are $0 to the project. Each answer's real cost is computed from the token usage the API reports, times the rates in `config.toml`, and stored in `ai_answer.cost_usd`; the summary's cost is stored the same way in `summary.cost_usd`.
+
+| model | input ($ / million tokens) | output ($ / million tokens) |
+|---|---|---|
+| Claude Sonnet 5.5 (answer + summary) | 2.00 | 10.00 |
+| ChatGPT / OpenAI (answer) | 2.00 | 10.00 |
+
+Web search is billed at about $0.01 per call and cached input at $0.10 per million tokens; Gemini (web) and Copilot (Azure credits) are $0 to the project.
+
+The measured cost of the three searches, read back from the database (USD):
+
+| search | Claude | ChatGPT | Gemini | Copilot | summary | total |
+|---|---|---|---|---|---|---|
+| 8 | 0.0520 | 0.1144 | 0 | 0 | 0.0460 | **0.21** |
+| 9 | 0.0462 | 0.1052 | 0 | 0 | 0.0372 | **0.19** |
+| 10 | 0.0519 | 0.0287 | 0 | 0 | 0.0415 | **0.12** |
+
+So one full AI search (four answers plus the summary) costs about **$0.12 to $0.21**, roughly 10-20 US cents, and the Internet search adds nothing in API terms. Four things keep the cost down: **viewing a saved result reads the database and makes no API call** (§3.2, §6.6); the shared prompt asks each AI to answer in at most 400 words, bounding the output tokens; the summary is only (re)built on demand, never repeated automatically; and the `ux_one_running` lock (§3.2) stops two searches, hence two bills, from running at once.
 
 ---
 
@@ -313,7 +342,25 @@ This section covers a few key engineering trade-offs. The overall layering is in
 | `citations.py` | open AI source URLs, decide the labels |
 | `web/` | Flask JSON API (api.py, queries.py) + Vue front end (static/) |
 
-**Testing**: pytest tests parsing, de-duplication, the word-count check, the RRF ranking and Jaccard against saved pages, sending no real requests. The three pure helpers of engine contribution (domain, jaccard, overlap_matrix) have unit tests too.
+**Testing and functional validation.** The project has **32 automated tests, all passing**, and they run fully offline: no request goes to a search engine or an AI, and a small local HTTP server stands in for the pages the citation check opens. The table below groups them by the behavior they verify.
+
+| behavior verified | what the test checks | result |
+|---|---|---|
+| Meaningful-word gate | a 2-word term is rejected; the five outline terms (6/5/5/6/9 words) pass; fillers and AND/OR/NOT are not counted | pass |
+| Term normalization | the saved vs searched form of a term; two terms are the same once punctuation and quotes are ignored | pass |
+| Ad detection | a sponsored result in each engine's own ad container (Google `tads`/`aclk`, Bing `.b_ad`, Yahoo `div.ads`, DuckDuckGo `data-testid="ad"`) is flagged `is_ad` | pass |
+| Result parsing | each engine's organic title / URL / snippet is parsed from saved HTML | pass |
+| Redirect unwrap | Bing, Yahoo and DuckDuckGo redirect links unwrap to the real target URL | pass |
+| Canonical de-duplication | `www`, scheme, trailing slash, `utm_*` and `gclid` are ignored, so the same page yields one `url_key` | pass |
+| End-to-end cleaning | on the saved test pages, 4 x 50 raw results reduce to 33 ads and 92 merged URLs | pass |
+| RRF combined ranking | a URL found by two engines beats a single engine's first place; the score is the summed `1/(k+rank)` | pass |
+| Consensus classes | agreement / disagreement / partly, and a quote that is not found in the answer counts for nothing | pass |
+| Quote verification | a quoted sentence is accepted only if it really appears in that AI's answer; a made-up quote is rejected | pass |
+| Engine contribution | the `domain`, `jaccard` and overlap-matrix helpers (diagonal, symmetry) | pass |
+| Citation labels | a local server returning 200 / 404 / 403 / 301 / timeout maps to opens / not_found / unverified, and to the four display labels | pass |
+| Similar past search | a same-meaning term is suggested and an unrelated one is not; the embedding has 384 numbers | pass |
+
+The similar-search and saved-pages tests run only where the local embedding model and the saved result pages are present; the suite skips them elsewhere. All 32 tests pass on the development machine.
 
 A few trade-offs and why:
 
@@ -352,6 +399,10 @@ There are two core findings, both backed by data. **On the Internet side**: the 
 
 All of this rests on one consistent engineering stance: raw data is only ever stored, never modified, and the ranking, consensus and citation labels are all computed from the raw data at display time (§3.2), so a change to any criterion updates every past search immediately, with no backfill.
 
+**Ethical considerations.** This system is built for academic research and source comparison. It keeps requests to the search engines low and attended: one search at a time (the `ux_one_running` lock), with Google and Yahoo driven in the user's own Chrome, which matches the brief's warning that engines block high-volume scraping from a single IP. It does not bypass CAPTCHAs, logins or other human checks. Any later content scraping (§10) targets the original source pages, after ad removal and de-duplication, never the search engines. Collected results keep their original source URL and title. The screenshots and page HTML under `data/` and `output/` can carry the user's IP and location, so they are kept out of version control and are never published.
+
+**AI-assistance disclosure.** This project was built with the help of an AI coding assistant (Claude Code) for part of the implementation and for drafting and revising this report. The author designed the system, ran every search, and verified the results and the final text. Inside the system, Claude Sonnet 5.5 writes the summary and the claim analysis and is also one of the four answering AIs; that "the judge is also a contestant" overlap is discussed in §9.
+
 ---
 
 ## 12. References
@@ -381,7 +432,7 @@ The table below shows that the ETL part (spec steps 1-20) is fully covered. The 
 | 10 | de-duplicate | canonical url_key | §4.2 |
 | 11 | save the ad-free, de-duplicated list | `clean_url` + `clean_url_source` | §4.3 |
 | 12-14 | extend to Bing / Yahoo / DuckDuckGo and append | four engines, results merged into the same clean table | §4, Figure 9 |
-| 15 | one script loops over all engines | `run` loops over the four engines automatically | §4.4, Figure 2 |
+| 15 | one script loops over all engines | `run` loops over the four engines automatically | §4.4, Figure 2b |
 | 16 | switch to AIs: Gemini / Copilot / ChatGPT / Claude | four AIs (Copilot replaced by Azure OpenAI) | §5, Figure 3 |
 | 17 | save each AI output | `ai_answer` | §5 |
 | 18-19 | summarize with a summarization engine | Claude Sonnet 5.5 produces the overall + per-answer summaries | §5, Figure 7 |

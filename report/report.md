@@ -46,11 +46,19 @@ Internet 模式把四个 engine 的结果用 **Reciprocal Rank Fusion (RRF)** �
 
 **图 1：系统数据流（data flow）。** 图 1 按 **Extract / Transform / Load** 三阶段展示数据的去向。一个 term 进来后分两路：Internet 一路对四个 engine 做 Extract（抓原始结果 + 截图）、Transform（去广告、去重）、Load（存干净 URL 列表）；AI 一路向四个 AI 收集回答，做 summary 和 citation check。两路产出的所有数据都写进 SQL Server 的 `DE_WEB_SEARCH`。最右边，Flask + Vue 的 GUI **只从数据库读**，不参与抓取，这把"采集"和"展示"彻底解耦。
 
-**图 2 换一个角度，从控制流看一次搜索按什么顺序发生。** term 先过两道判断：是否够 5 个 meaningful words（不够就挡下）、是否存在语义相近的历史搜索（有就让用户选择直接看旧结果，避免重复消耗约 10 分钟的抓取）。真正要搜索时，Internet 和 AI 两条 pipeline 并行跑，各自每一步都即时把结果存进数据库，最后一起汇入 GUI 展示。
+**图 2 换一个角度，从控制流看一次搜索按什么顺序发生。** term 先过两道判断：是否够 5 个 meaningful words（不够就挡下，并回到继续输入）、是否存在语义相近的历史搜索（有就让用户直接看旧结果，避免重复消耗约 10 分钟的抓取）。真正要搜索时，一次只跑一个搜索，Internet 和 AI 两条 pipeline 并行跑，各自每一步都即时把结果存进数据库，最后一起汇入 GUI。图 2 只画编排；两条 pipeline 的完整细节分别画在 **图 2b**（Internet search / ETL）和 **图 2c**（AI search），把每条里的判断与出错恢复展开，而不是塞进一个方框里。
 
-![图 2：软件流程图。Enter a search term -> 判断 meaningful words -> 判断是否看历史结果 -> 分成 Internet pipeline（翻页抓够 50 条、去广告去重、RRF 排名）和 AI pipeline（问四个 AI、summary/claims、citation check），汇入 "Show the results in the GUI"。](images/software_flowchart.png)
+![图 2：主控制流。Enter a search term -> 判断是否够 5 个 meaningful words（不够就回到输入）-> 若有相近的历史搜索，可直接打开旧结果 -> 否则一次只跑一个搜索，分叉成 Internet（ETL）和 AI 两条 pipeline -> 在 GUI 展示结果。](images/software_flowchart.png)
 
-**图 2：软件流程图（software flowchart）。** Internet pipeline 里每个 engine 逐页翻，直到抓够 50 条或没有新结果，再统一去广告、去重、做 RRF 综合排名；AI pipeline 问完四个 AI 后生成 summary 并拆出 claims，最后做 citation check（核对时把 AI 给的来源 URL 与 Internet 一路的 clean URLs 比对）。图 1 关注"数据存成什么"，图 2 关注"按什么次序做"，两者互补。
+**图 2：主控制流（main control flow）。** 两道判断（meaningful words、相近历史搜索）决定要不要真的发起搜索；真正的搜索一次只跑一个，分叉成两条 pipeline，最后在 GUI 汇合。每一步完成就把结果写进数据库，GUI 只从数据库读。图 1 关注"数据存成什么"，图 2 关注"按什么次序做"；两条 pipeline 在图 2b、图 2c 展开。
+
+![图 2b：Internet search（ETL）细节。对四个 engine 逐个处理：先选抓取方式（Google/Yahoo 走用户自己的 Chrome，Bing/DuckDuckGo 走 Playwright），逐页翻直到抓够 50 条或没有新结果（翻页间等待），保存截图/HTML 和 raw_result；若某页加载失败就记录错误、跳过该 engine；四个 engine 都完成后去广告、规范化 url_key、去重，存入 clean 列表，RRF 排名在显示时计算。](images/software_flowchart_internet.png)
+
+**图 2b：Internet search（ETL）细节。** 这里把 Internet 一路展开：每个 engine 的抓取方式分支、逐页循环加 10-20 秒等待、单个 engine 的失败路径（记录错误、跳过该 engine、其余照跑），然后是 Transform（去广告、canonical `url_key`、去重）、Load（`clean_url` + `clean_url_source`），以及在显示时计算的 RRF 排名（§3.2、§4、§6.1）。
+
+![图 2c：AI search 细节。对每个 AI，按 API（Claude、ChatGPT、Copilot/Azure）或 web（Gemini）取答，取不到时可手工粘贴兜底；保存每个回答；把四个回答汇成带各 AI 立场和引用句的 claims；校验每句引用是否真的出现在回答里（找不到就标记且不计分）；再逐条打开 AI 给的来源 URL，分类为 in_results / not_in_results / not_found / unverified。](images/software_flowchart_ai.png)
+
+**图 2c：AI search 细节。** 这里把 AI 一路展开：每个 AI 的 api / web / manual 分支、把四个回答汇成 claims 并记录各 AI 立场与引用句的 summary、引用句校验门（找不到的引用句被标记且不计分，§6.3），以及逐条打开来源 URL 并归入四个标签的 citation check（§6.4）。和别处一样，summary、共识和引用标签都在显示时计算、不落库（§3.2）。
 
 技术栈与分层如图 3：
 
@@ -102,7 +110,7 @@ Internet 模式把四个 engine 的结果用 **Reciprocal Rank Fusion (RRF)** �
 
 ## 4. Internet search: Data Ingestion Engine (ETL)
 
-**这是两种搜索模式里的 Internet search，走 Extract-Transform-Load（ETL）流程。** 这一节讲 ingestion 引擎怎么把一个 term 变成数据库里干净、去重、带来源的 URL 列表，对应 §2 图 2 里的 Internet pipeline 那条路。
+**这是两种搜索模式里的 Internet search，走 Extract-Transform-Load（ETL）流程。** 这一节讲 ingestion 引擎怎么把一个 term 变成数据库里干净、去重、带来源的 URL 列表，对应 §2 图 2b 里的 Internet pipeline 那条路。
 
 ### 4.1 Extract（搜索与抓取）
 
@@ -183,6 +191,27 @@ AI 模式对同一个 term 问四个 AI assistants，把回答存库、做 summa
 ![图 8：Full answer 页，展示某个 AI 回答的完整原文，顶部可在四个 AI 之间切换。](images/gui_full_answer.png)
 
 **图 8：Full answer 页。** 每个 AI 的完整回答原样存在 `ai_answer.answer_text`，这一页展示原文；从 consensus 表点"原句"进来时，会高亮定位到那句话（§6.3）。
+
+### 5.1 AI search 的成本
+
+**Internet search 不用任何付费 API:它靠爬网页,所以不花钱。AI search 调用两个付费 API,另外两个 AI 槽对本项目是免费的。** Claude 走 Claude API、ChatGPT 走 OpenAI Responses API,两者付费;Gemini 从网页读取,Copilot 槽跑在 Azure credits 上,所以这两个对项目都是 $0。每个回答的真实成本由 API 报告的 token 用量乘以 `config.toml` 里的费率算出,存进 `ai_answer.cost_usd`;summary 的成本同样存在 `summary.cost_usd`。
+
+| model | input($ / 百万 token) | output($ / 百万 token) |
+|---|---|---|
+| Claude Sonnet 5.5(回答 + summary) | 2.00 | 10.00 |
+| ChatGPT / OpenAI(回答) | 2.00 | 10.00 |
+
+web search 约 $0.01 一次,cached input $0.10 / 百万 token;Gemini(网页)和 Copilot(Azure credits)对项目为 $0。
+
+从数据库读回的三次搜索实测成本(USD):
+
+| search | Claude | ChatGPT | Gemini | Copilot | summary | 合计 |
+|---|---|---|---|---|---|---|
+| 8 | 0.0520 | 0.1144 | 0 | 0 | 0.0460 | **0.21** |
+| 9 | 0.0462 | 0.1052 | 0 | 0 | 0.0372 | **0.19** |
+| 10 | 0.0519 | 0.0287 | 0 | 0 | 0.0415 | **0.12** |
+
+所以一次完整的 AI search(四个回答加 summary)大约 **$0.12 到 $0.21**,约合 10-20 美分;Internet search 在 API 上不增加任何成本。有四点压住了成本:**看一条已保存的结果只读数据库、不发任何 API 调用**(§3.2、§6.6);共享 prompt 要求每个 AI 在 400 词以内作答,限住了 output token;summary 只按需(重)建,不会自动重复;以及 `ux_one_running` 锁(§3.2)保证不会同时跑两次搜索、也就不会同时出两份账单。
 
 ---
 
@@ -315,7 +344,25 @@ GUI 满足三条硬性要求：Internet 模式展示 ≥50 条 URL（实际 87-1
 | `citations.py` | 打开 AI 来源 URL，判定标签 |
 | `web/` | Flask JSON API（api.py、queries.py）+ Vue 前端（static/） |
 
-**测试**：pytest 用保存的网页测 parse、去重、字数校验、RRF 排名、Jaccard，不发真实请求。engine contribution 的三个 pure helper（domain、jaccard、overlap_matrix）也有单元测试。
+**测试与功能验证。** 项目有 **32 个自动化测试,全部通过**,且完全离线运行:不向任何 search engine 或 AI 发请求,citation check 要打开的页面由一个本地小 HTTP server 代替。下表按验证的行为分组。
+
+| 验证的行为 | 测试检查什么 | 结果 |
+|---|---|---|
+| meaningful-word 门槛 | 2 词的 term 被拒;outline 的五个 term(6/5/5/6/9 词)通过;filler 和 AND/OR/NOT 不计数 | pass |
+| term 规范化 | 一个 term 的 saved 与 searched 两种形式;忽略标点与引号后两个 term 相等 | pass |
+| 广告识别 | 每个 engine 自己的广告容器里的 sponsored 结果(Google `tads`/`aclk`、Bing `.b_ad`、Yahoo `div.ads`、DuckDuckGo `data-testid="ad"`)被标 `is_ad` | pass |
+| 结果解析 | 从保存的 HTML 解析出每个 engine 的 organic 标题 / URL / snippet | pass |
+| redirect 还原 | Bing、Yahoo、DuckDuckGo 的跳转链接还原成真实目标 URL | pass |
+| canonical 去重 | 忽略 `www`、scheme、尾斜杠、`utm_*` 和 `gclid`,同一个页面得到同一个 `url_key` | pass |
+| 端到端清洗 | 在保存的测试页上,4 x 50 条 raw 收敛为 33 条广告、92 条合并后的 URL | pass |
+| RRF 综合排名 | 被两个 engine 找到的 URL 胜过单个 engine 的第一名;分数是各处 `1/(k+rank)` 之和 | pass |
+| 共识分类 | agreement / disagreement / partly,且在回答里找不到的引用句不计分 | pass |
+| 引用句校验 | 引用句只有真的出现在该 AI 回答里才被采信,编造的引用句被拒 | pass |
+| engine contribution | `domain`、`jaccard` 与 overlap matrix(对角线、对称性)三个 helper | pass |
+| 引用标签 | 本地 server 返回 200 / 404 / 403 / 301 / 超时,分别映射到 opens / not_found / unverified,以及四个展示标签 | pass |
+| 相似历史搜索 | 同义的 term 被建议、无关的不被建议;embedding 有 384 个数 | pass |
+
+相似搜索和保存页这两类测试只在本地有 embedding 模型和保存的结果页时才跑,否则会被跳过;在开发机上 32 个测试全部通过。
 
 几个取舍的理由：
 
@@ -354,6 +401,10 @@ GUI 满足三条硬性要求：Internet 模式展示 ≥50 条 URL（实际 87-1
 
 这些都建立在一个一贯的工程取向上：原始数据只存不改，排名、共识、引用标签都在显示时从原始数据算出来（§3.2），所以口径一改、所有历史搜索立刻跟着更新，不必回填。
 
+**伦理考量。** 本系统用于学术研究和来源比对。它把对 search engine 的请求保持在低频且有人看守:一次只跑一个搜索(`ux_one_running` 锁),Google 和 Yahoo 在用户自己的 Chrome 里驱动,这正合 outline 的提醒 - 搜索引擎会封禁来自单一 IP 的高频抓取;系统不绕过 CAPTCHA、登录或其他人机校验。将来若做正文抓取(§10),对象是去广告去重之后的原始来源页,而不是搜索引擎。采集到的结果保留其原始来源 URL 和标题。`data/` 和 `output/` 下的截图与页面 HTML 可能带有用户的 IP 和位置,因此不纳入版本库,也从不公开。
+
+**AI 协助披露。** 本项目借助了 AI 编程助手(Claude Code)完成部分实现,以及起草和修订本报告。作者负责系统设计、运行了每一次搜索,并核对了结果与最终文字。系统内部,Claude Sonnet 5.5 负责写 summary 和 claim 分析,同时也是四个作答 AI 之一;这个"裁判也是选手"的重叠在 §9 讨论。
+
 ---
 
 ## 12. References（参考）
@@ -383,7 +434,7 @@ GUI 满足三条硬性要求：Internet 模式展示 ≥50 条 URL（实际 87-1
 | 10 | 去重 | canonical url_key | §4.2 |
 | 11 | 存去广告去重后的列表 | `clean_url` + `clean_url_source` | §4.3 |
 | 12-14 | 扩展到 Bing / Yahoo / DuckDuckGo 并追加 | 四个 engine，结果合并进同一张 clean 表 | §4，图 9 |
-| 15 | 一个脚本 loop 所有 engine | `run` 自动 loop 四个 engine | §4.4，图 2 |
+| 15 | 一个脚本 loop 所有 engine | `run` 自动 loop 四个 engine | §4.4，图 2b |
 | 16 | 改用 AI：Gemini / Copilot / ChatGPT / Claude | 四个 AI（Copilot 用 Azure OpenAI 代替） | §5，图 3 |
 | 17 | 存每个 AI 输出 | `ai_answer` | §5 |
 | 18-19 | 用 summarization engine 做 summary | Claude Sonnet 5.5 做 overall + 每个回答的 summary | §5，图 7 |
